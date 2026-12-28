@@ -1,7 +1,7 @@
 {
   "name": "labtech-pro-community",
   "version": "0.1.0",
-  "description": "Offline-first laboratory workflow software \u2014 Community Edition",
+  "description": "Offline-first laboratory workflow software — Community Edition",
   "author": "Mustafa Shah",
   "license": "MIT",
   "private": true,
@@ -12,7 +12,8 @@
   "scripts": {
     "start": "node server.js",
     "test": "node test/run-tests.cjs",
-    "check:syntax": "node test/check-syntax.cjs"
+    "check:syntax": "node test/check-syntax.cjs",
+    "check:docs": "node scripts/check-docs.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

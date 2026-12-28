@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement to the public Community Edition.
+title: "[Idea]: "
+body:
+  - type: markdown
+    attributes:
+      value: Use fictional examples. Do not include patient data or confidential commercial information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should be solved?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed improvement
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives or limitations
