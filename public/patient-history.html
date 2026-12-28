@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabTech Pro Community — Patient History</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar"></aside>
+    <div class="app-body">
+      <main class="app-main patient-workspace patient-history">
+        <div class="page-head">
+          <h1>Patient History</h1>
+          <a id="history-return" class="btn" href="/patients.html">Patient directory</a>
+        </div>
+        <div id="history-person" hidden>
+          <h2 id="history-patient-name"></h2>
+          <p class="mono" id="history-patient-id"></p>
+        </div>
+        <section class="panel" aria-labelledby="timeline-heading">
+          <h2 id="timeline-heading" tabindex="-1">Visit timeline</h2>
+          <div class="field patient-directory-search">
+            <label for="timeline-filter">Filter by ordered test</label>
+            <input id="timeline-filter" type="search" maxlength="120" autocomplete="off">
+          </div>
+          <p id="timeline-status" role="status">Loading visits…</p>
+          <button id="timeline-retry" class="btn" type="button" hidden>Retry loading visits</button>
+          <ol id="timeline-items" class="patient-timeline"></ol>
+          <nav id="timeline-pages" class="toolbar table-pagination" aria-label="Visit timeline pages" hidden></nav>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/js/lab-time.js"></script>
+  <script src="/js/api.js"></script>
+  <script>window.ACTIVE_PAGE = 'patients';</script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/record-pages.js"></script>
+  <script src="/js/patient-history.js"></script>
+</body>
+</html>

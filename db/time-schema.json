@@ -1,0 +1,6 @@
+{
+    "schema": "CREATE TABLE lab_clock (\n    id INTEGER PRIMARY KEY CHECK (id = 1),\n    timezone TEXT NOT NULL\n);\nALTER TABLE visits ADD COLUMN business_date TEXT;\nALTER TABLE visits ADD COLUMN recorded_timezone TEXT NOT NULL DEFAULT 'UTC';\nCREATE INDEX idx_visits_business_date ON visits(business_date);\n",
+    "seed": "INSERT INTO lab_clock (id, timezone) VALUES (1, ?);\nUPDATE visits SET business_date = date(created_at);\n",
+    "fresh": "Asia/Karachi",
+    "legacy": "UTC"
+}

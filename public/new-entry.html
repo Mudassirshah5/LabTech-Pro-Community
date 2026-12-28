@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — New Entry</title>
+<meta name="description" content="Register a new patient visit and enter test results">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main new-entry-workspace">
+
+      <div class="page-head">
+        <div>
+          <h1>New Entry</h1>
+          <p class="subtitle" id="wizard-progress">Step 1 of 5 · Tests</p>
+        </div>
+      </div>
+
+      <div class="stepper" id="stepper" role="group" aria-label="New entry steps">
+        <div class="step" data-step="1">
+          <div class="step-marker">
+            <div class="step-dot num">1</div>
+            <span class="step-name">Tests</span>
+          </div>
+        </div>
+        <div class="step" data-step="2">
+          <div class="step-marker">
+            <div class="step-dot num">2</div>
+            <span class="step-name">Patient</span>
+          </div>
+        </div>
+        <div class="step" data-step="3">
+          <div class="step-marker">
+            <div class="step-dot num">3</div>
+            <span class="step-name">Billing</span>
+          </div>
+        </div>
+        <div class="step" data-step="4">
+          <div class="step-marker">
+            <div class="step-dot num">4</div>
+            <span class="step-name">Results</span>
+          </div>
+        </div>
+        <div class="step" data-step="5">
+          <div class="step-marker">
+            <div class="step-dot num">5</div>
+            <span class="step-name">Finish</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel wizard-panel">
+
+        <!-- STEP 1: Test selection -->
+        <section id="step-1">
+          <h2>Select tests</h2>
+
+          <div class="field search-wrap test-search-field">
+            <label for="test-search">Search tests</label>
+            <input type="search" id="test-search" maxlength="100" placeholder="Search tests…" aria-describedby="test-selection-error" aria-controls="test-results" autocomplete="off">
+            <div class="search-results" id="test-results" style="display:none;"></div>
+          </div>
+
+          <section class="test-picker-group" aria-labelledby="frequent-tests-title">
+            <h3 id="frequent-tests-title">Frequent tests</h3>
+            <p class="hint-text" id="quick-pick-status" role="status">Loading frequent tests…</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="quick-pick-retry" hidden>Retry frequent tests</button>
+            <div id="quick-pick-list" class="quick-pick-list"></div>
+          </section>
+
+          <section class="test-picker-group" aria-labelledby="selected-tests-title">
+            <div class="test-picker-heading">
+              <h3 id="selected-tests-title">Selected tests</h3>
+              <span id="selected-test-subtotal" class="mono" hidden></span>
+            </div>
+            <p class="hint-text" id="test-empty-hint">No tests selected yet.</p>
+            <ul id="test-chip-list" class="selected-test-list"></ul>
+            <p class="error-text wizard-error" id="test-selection-error" role="alert"></p>
+          </section>
+        </section>
+
+        <!-- STEP 2: Patient details -->
+        <section id="step-2" style="display:none;">
+          <h2>Patient</h2>
+          <div class="field search-wrap">
+            <label for="patient-search">Search existing patient</label>
+            <input type="search" id="patient-search" maxlength="100" placeholder="Name, phone, or ID such as LAB-123" autocomplete="off">
+            <div class="search-results" id="patient-results" style="display:none;"></div>
+          </div>
+          <p class="hint-text">Search before adding a new patient. Use the patient ID or check their name and another detail before selecting a record.</p>
+          <div class="field-row">
+            <div class="field">
+              <label for="p-name">Full name <span class="req" style="color:var(--crimson); font-weight:600;" title="Required">*</span></label>
+              <input type="text" id="p-name" placeholder="Patient name" maxlength="120" aria-describedby="patient-name-error" required>
+              <p class="error-text wizard-error" id="patient-name-error" role="alert"></p>
+            </div>
+            <div class="field">
+              <label for="p-age">Age (years)</label>
+              <input type="number" id="p-age" min="0" max="150" step="any" placeholder="Age in years">
+            </div>
+            <div class="field">
+              <label for="p-gender">Gender</label>
+              <select id="p-gender">
+                <option value="">Unknown</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="p-contact">Contact <span style="font-size:0.75rem; color:var(--ink-3); font-weight:normal;">(optional)</span></label>
+              <input type="tel" id="p-contact" placeholder="Contact number" maxlength="40">
+            </div>
+          </div>
+          <div class="field-row" style="margin-top: 14px;">
+            <div class="field">
+              <label for="v-referred-by-select">Referred By</label>
+              <select id="v-referred-by-select">
+                <option value="">Select referral source (optional)...</option>
+              </select>
+              <input type="text" id="v-referred-by-custom" aria-label="Custom referral source" placeholder="Doctor / referral name" style="display:none; margin-top:8px;">
+            </div>
+            <div class="field">
+              <label for="v-specimen-select">Specimen (optional)</label>
+              <select id="v-specimen-select" aria-describedby="specimen-guidance specimen-options-feedback">
+                <option value="">None selected</option>
+                <option value="__other__">Other (specify)…</option>
+              </select>
+              <div class="field specimen-custom" id="specimen-custom-field" hidden>
+                <label for="v-specimen-custom">Custom specimen type</label>
+                <input type="text" id="v-specimen-custom" maxlength="120">
+              </div>
+              <p class="hint-text" id="specimen-guidance" role="status"></p>
+              <p class="hint-text" id="specimen-options-feedback" role="status"></p>
+              <div class="action-row">
+                <button type="button" class="btn btn-ghost btn-sm" id="specimen-auto" hidden>Use test defaults</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="specimen-retry" hidden>Retry specimen list</button>
+              </div>
+            </div>
+          </div>
+          <p id="selected-patient-note" class="hint-text" role="status"></p>
+          <button type="button" id="clear-patient-selection" class="btn btn-ghost" hidden>Use a different patient</button>
+          <section id="patient-duplicate-panel" class="panel patient-duplicate-panel" aria-labelledby="patient-duplicate-title" hidden>
+            <h3 id="patient-duplicate-title" tabindex="-1">Possible duplicate patients</h3>
+            <p id="patient-duplicate-summary"></p>
+            <div id="patient-duplicate-list" class="patient-duplicate-list"></div>
+            <button type="button" id="patient-duplicate-separate" class="btn btn-ghost">Create a separate patient record</button>
+          </section>
+          <div class="patient-confirmation">
+            <label for="patient-identity-confirmed">
+              <input type="checkbox" id="patient-identity-confirmed" aria-describedby="patient-identity-error">
+              <span>I checked that these details identify the patient for this visit.</span>
+            </label>
+            <p id="patient-identity-error" class="error-text" role="alert"></p>
+          </div>
+          <div id="patient-history-box" class="panel" style="margin-top: 16px; display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <h3 style="margin: 0;">Visit History</h3>
+              <span id="patient-history-count" class="hint-text"></span>
+            </div>
+            <div id="patient-history-content"></div>
+            <nav id="patient-history-pages" class="toolbar" aria-label="Patient history pages" hidden></nav>
+          </div>
+        </section>
+
+        <!-- STEP 3: Billing -->
+        <section id="step-3" style="display:none;">
+          <h2>Billing</h2>
+          <table>
+            <thead><tr><th>Test</th><th class="num">Price</th></tr></thead>
+            <tbody id="billing-body"></tbody>
+          </table>
+          <div class="totals-box">
+            <div class="totals-row"><span>Subtotal</span><span class="mono" id="bill-subtotal">Rs 0</span></div>
+            <div class="totals-row wizard-amount">
+              <label for="bill-discount">Discount</label>
+              <input type="number" id="bill-discount" step="0.01" max="1000000" min="0" placeholder="Enter discount" class="amount-input" aria-describedby="bill-discount-error">
+              <p class="error-text wizard-error" id="bill-discount-error"></p>
+            </div>
+            <div class="totals-row grand"><span>Total</span><span class="mono" id="bill-total">Rs 0</span></div>
+            <div class="totals-row wizard-amount">
+              <label for="bill-paid">Amount paid</label>
+              <input type="number" id="bill-paid" step="0.01" max="1000000" min="0" placeholder="Enter paid amount" class="amount-input" aria-describedby="bill-paid-error">
+              <p class="error-text wizard-error" id="bill-paid-error"></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- STEP 4: Result entry -->
+        <section id="step-4" style="display:none;">
+          <h2>Enter results</h2>
+          <p id="result-progress" class="hint-text" role="status" aria-live="polite"></p>
+          <div id="results-form"></div>
+        </section>
+
+        <!-- STEP 5: Finish -->
+        <section id="step-5" style="display:none;">
+          <div id="finish-before">
+            <h2>Ready to finish</h2>
+            <p id="finish-progress" role="status">Saving generates a visit PIN. Missing results can be entered later from Pending Tests.</p>
+          </div>
+          <div id="finish-after" style="display:none;" class="empty-state">
+            <h2 id="finish-saved-heading" tabindex="-1">Visit saved</h2>
+            <p>PIN: <span class="mono" id="finish-pin"></span></p>
+            <p id="finish-status" role="status"></p>
+            <p id="finish-critical" role="status"></p>
+            <div class="action-row wizard-finish-actions">
+              <button class="btn btn-primary" id="print-report-btn">Print Report</button>
+              <button class="btn" id="print-invoice-btn">Print Invoice</button>
+              <a class="btn btn-primary" id="continue-results" href="/pending-tests.html">Continue Results</a>
+              <a class="btn btn-ghost" href="/new-entry.html">+ Start another entry</a>
+            </div>
+          </div>
+          <div class="error-text wizard-error" id="finish-error" tabindex="-1" role="alert"></div>
+        </section>
+
+      </div><!-- end wizard-panel -->
+
+      <div class="wizard-footer">
+        <button class="btn" id="back-btn">Back</button>
+        <div class="wizard-summary-pill" id="wizard-summary-pill" style="display:none;">
+          <span id="wizard-summary-count">0 tests</span>
+          <span class="wizard-summary-sep">·</span>
+          <span class="mono wizard-summary-total" id="wizard-summary-total">Rs 0</span>
+        </div>
+        <button class="btn btn-primary" id="next-btn">Next</button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/money.js"></script>
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'new-entry';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/record-pages.js"></script>
+<script src="/js/new-entry.js"></script>
+</body>
+</html>

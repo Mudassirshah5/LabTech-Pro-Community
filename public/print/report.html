@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LabTech Pro Community — Lab Report</title>
+<link rel="stylesheet" href="/css/print.css">
+<link rel="icon" href="/favicon.ico">
+</head>
+<body>
+<div class="no-print">
+    <button type="button" class="primary" id="print-report" hidden>Print</button>
+    <button onclick="window.close()">Close</button>
+    <p id="report-print-status" role="status"></p>
+</div>
+
+<div class="sheet" id="sheet">
+    <div class="report-main">
+        <div class="letterhead">
+            <div class="letterhead-logo">
+                <img id="letterhead-logo-img" src="/img/lab-tech-pro-logo.png" alt="Lab Logo">
+                <div class="letterhead-text">
+                    <div class="clinic-name" id="clinic-name"></div>
+                    <div class="clinic-meta" id="clinic-meta"></div>
+                    <div class="clinic-contacts" id="clinic-contacts"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="doc-title" id="doc-title">Laboratory Report</div>
+        <p id="report-verification" hidden></p>
+        <p id="historical-result-notice" role="status" hidden><strong>Historical record with missing results.</strong> Some configured results are unavailable in this record.</p>
+
+        <p id="historical-metadata-notice" role="status" hidden>Historical metadata was reconstructed from records available at upgrade. Original patient and test details may differ.</p>
+        <div class="meta-grid" id="meta-grid"></div>
+
+        <div id="test-blocks"></div>
+    </div>
+
+    <div class="report-footer">
+        <div class="signature-block" id="signature-block"></div>
+
+        <div class="disclaimer-block" id="disclaimer-block" style="font-size: 0.75rem; color: #555; line-height: 1.4; border-top: 1px solid #ddd; padding-top: 8px; margin-bottom: 12px;"></div>
+
+        <div class="footer-note" id="footer-note">
+            <span id="footer-left">PIN: <strong class="pin" id="report-pin" style="font-family: var(--font-mono);"></strong> &nbsp;|&nbsp; Printed <span id="print-date"></span></span>
+            <span id="footer-right">Results should be interpreted by a qualified physician.</span>
+        </div>
+        <div style="font-size: 0.65rem; color: #6B6B6B; margin-top: 4px; border-top: 1px solid #ddd; padding-top: 4px; display: flex; justify-content: space-between;">
+            <span>LabTech Pro Community by Mustafa Shah</span>
+            <span>Community Edition • GitHub support</span>
+        </div>
+    </div>
+</div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/print-ready.js"></script>
+<script>
+const printReport = document.getElementById('print-report');
+const printStatus = document.getElementById('report-print-status');
+let printing = false;
+
+async function fetchFinalReport(endpoint) {
+    const res = await fetch(endpoint, { cache: 'no-store' });
+    if (!res.ok) throw await api._error(res);
+    await laboratoryClock;
+    return res.json();
+}
+
+function issueKey(visit) {
+    return JSON.stringify([visit.status, visit.review_state, visit.revision, visit.verification?.at, Boolean(visit.historical_version)]);
+}
+
+function reportUnavailable(err) {
+    printReport.hidden = true;
+    const voided = err.status && /voided/i.test(err.message);
+    const pending = !voided && err.status === 409;
+    const title = voided ? 'ENTRY VOIDED' : pending ? 'Visit pending' : 'Report unavailable';
+    const message = voided ? 'This visit has been voided and cannot be printed.' : err.message;
+    document.getElementById('sheet').innerHTML = `<div role="status"><h1>${title}</h1><p>${escapeHtml(message)}</p></div>`;
+}
+
+async function printCurrentReport(endpoint, rendered) {
+    if (printing || printReport.hidden) return;
+    printing = true;
+    printReport.disabled = true;
+    try {
+        const latest = await fetchFinalReport(endpoint);
+        if (latest.status !== 'completed' || issueKey(latest) !== issueKey(rendered)) {
+            throw new Error('This report changed. Reload to display the current revision before printing.');
+        }
+        window.print();
+    } catch (err) {
+        printStatus.textContent = 'Printing stopped. Reload the report to check the latest status.';
+        // Remove stale clinical content from this tab after authorization fails.
+        reportUnavailable(err);
+    } finally {
+        printReport.disabled = false;
+        printing = false;
+    }
+}
+
+async function loadReport() {
+    const params = new URLSearchParams(window.location.search);
+    const visitId = params.get('visit');
+    const revision = params.get('revision');
+
+    if (!/^[1-9]\d*$/.test(visitId ?? '') || (revision !== null && !/^[1-9]\d*$/.test(revision))) {
+        document.getElementById('sheet').innerHTML = '<p>No valid visit or report revision specified.</p>';
+        return;
+    }
+    const endpoint = `/api/visits/${visitId}/final-report${revision === null ? '' : `?revision=${revision}`}`;
+
+    try {
+        const [visit, settings] = await Promise.all([
+            fetchFinalReport(endpoint),
+            api.get('/api/report-settings').catch(() => null)
+        ]);
+
+        document.getElementById('historical-metadata-notice').hidden = !visit.historical_metadata_reconstructed;
+        if (visit.status === 'voided') {
+            document.getElementById('sheet').innerHTML = `
+                <div style="padding: 60px 20px; text-align: center; color: #B3261E;">
+                    <h1 style="font-size: 2rem; margin-bottom: 12px;">ENTRY VOIDED</h1>
+                    <p style="font-size: 1.1rem;">This visit (PIN: <strong>${escapeHtml(visit.pin)}</strong>) has been voided and cannot be printed.</p>
+                </div>
+            `;
+            return;
+        }
+        if (visit.status !== 'completed') {
+            document.getElementById('sheet').innerHTML = `
+                <div role="status">
+                    <h1>Visit pending</h1>
+                    <p>The laboratory report is available after the visit is completed.</p>
+                </div>`;
+            return;
+        }
+
+        const s = settings || {
+            lab_name: 'Laboratory',
+            lab_name_font_size: 'standard',
+            address_line: '',
+            contact_numbers: [],
+            logo_url: '/img/lab-tech-pro-logo.png',
+            report_title: 'Laboratory Report',
+            signatures: [],
+            disclaimer_lines: '',
+            accent_color: '#5738C7',
+            show_referred_by: true,
+            show_specimen: true,
+            show_pin: true,
+            show_timestamp: true,
+            show_disclaimer_note: true
+        };
+
+        // Apply branding
+        const clinicNameEl = document.getElementById('clinic-name');
+        clinicNameEl.textContent = s.lab_name || '';
+
+        const REPORT_FONT_SIZES = {
+            small: '1.15rem',
+            medium: '1.35rem',
+            standard: '1.5rem',
+            large: '1.75rem',
+            xlarge: '2.0rem'
+        };
+        clinicNameEl.style.fontSize = REPORT_FONT_SIZES[s.lab_name_font_size] || '1.5rem';
+
+        document.getElementById('clinic-meta').textContent = s.address_line || '';
+        document.getElementById('clinic-contacts').textContent = (s.contact_numbers || []).join('  |  ');
+        if (s.logo_url) {
+            document.getElementById('letterhead-logo-img').src = s.logo_url;
+        }
+        document.getElementById('doc-title').textContent = s.report_title || 'Laboratory Report';
+        const verification = document.getElementById('report-verification');
+        verification.hidden = false;
+        if (visit.verification) {
+            const labels = [];
+            if (visit.historical_version) labels.push('Historical revision');
+            if (visit.amended) labels.push('Amended report');
+            labels.push(`Revision ${visit.revision}`, `Verified by ${visit.verification.name}`, formatDate(visit.verification.at, 'UTC'));
+            verification.textContent = labels.join(' · ');
+        } else {
+            verification.textContent = 'Legacy completed report · No verification record';
+        }
+
+        // Apply accent color
+        if (s.accent_color) {
+            document.documentElement.style.setProperty('--accent', s.accent_color);
+            const titleEl = document.getElementById('doc-title');
+            if (titleEl) titleEl.style.color = s.accent_color;
+            const letterhead = document.querySelector('.letterhead');
+            if (letterhead) letterhead.style.borderBottomColor = s.accent_color;
+        }
+
+        // Apply header grid with toggles
+        const testNames = (visit.tests || []).map((t) => t.name).join(', ');
+        const testLabel = (visit.tests && visit.tests.length > 1) ? 'Tests: ' : 'Test: ';
+
+        const showRefToggle = s.show_referred_by !== false;
+        const showSpecToggle = s.show_specimen !== false;
+        const hasRefVal = Boolean(visit.referred_by && visit.referred_by.trim());
+        const hasSpecVal = Boolean(visit.specimen && visit.specimen.trim());
+
+        let middleRowHtml = '';
+        if ((showRefToggle && hasRefVal) || (showSpecToggle && hasSpecVal) || (showRefToggle && showSpecToggle && (hasRefVal || hasSpecVal))) {
+            const refContent = showRefToggle
+                ? (hasRefVal ? `<span class="label">Referred By: </span><span class="value">${escapeHtml(visit.referred_by.trim())}</span>` : `<span class="label">Referred By: </span><span class="value">—</span>`)
+                : '';
+            const specContent = showSpecToggle
+                ? (hasSpecVal ? `<span class="label">Specimen: </span><span class="value">${escapeHtml(visit.specimen.trim())}</span>` : `<span class="label">Specimen: </span><span class="value">—</span>`)
+                : '';
+
+            if (refContent || specContent) {
+                middleRowHtml = `
+                    <div>${refContent}</div>
+                    <div>${specContent}</div>
+                `;
+            }
+        }
+
+        document.getElementById('meta-grid').innerHTML = `
+            <div><span class="label">Patient: </span><span class="value">${escapeHtml(visit.patient.name)}</span></div>
+            <div><span class="label">Age/Sex: </span><span class="value">${visit.patient.age != null ? escapeHtml(String(visit.patient.age)) : '—'} / ${escapeHtml(visit.patient.gender || '—')}</span></div>
+            ${middleRowHtml}
+            <div><span class="label">${testLabel}</span><span class="value">${escapeHtml(testNames || '—')}</span></div>
+            <div><span class="label">Date: </span><span class="value">${formatDate(visit.created_at, visit.recorded_timezone)}</span></div>
+        `;
+
+        // Apply test tables
+        document.getElementById('test-blocks').innerHTML = visit.tests
+            .map((t) => {
+                const rows = t.parameters
+                    .map(
+                        (p) => `
+                    <tr>
+                        <td>${escapeHtml(p.name)}</td>
+                        <td class="num">${escapeHtml(p.value ?? '—')}${p.critical ? `<br><strong>${escapeHtml(p.critical)}</strong>` : ''}</td>
+                        <td>${escapeHtml(p.unit || '')}</td>
+                        <td>${escapeHtml(p.normal_range || '')}</td>
+                    </tr>`
+                    )
+                    .join('');
+                return `
+                <div class="test-block">
+                    <h3 style="${s.accent_color ? `border-bottom-color:${s.accent_color}; color:${s.accent_color};` : ''}">${escapeHtml(t.name)}</h3>
+                    <table class="result-table">
+                        <colgroup><col><col><col><col></colgroup>
+                        <thead><tr><th>Parameter</th><th class="num">Result</th><th>Unit</th><th>Normal range</th></tr></thead>
+                        <tbody>${rows}</tbody>
+                    </table>
+                </div>`;
+            })
+            .join('');
+
+        // Apply signatures
+        const sigs = (Array.isArray(s.signatures) && s.signatures.length) ? s.signatures : [];
+        const sigBlock = document.getElementById('signature-block');
+        if (sigs.length > 0) {
+            sigBlock.style.display = 'grid';
+            sigBlock.style.gridTemplateColumns = `repeat(${Math.min(sigs.length, 3)}, minmax(0, 1fr))`;
+            sigBlock.innerHTML = sigs.map(sig => `
+                <div>
+                    <strong>${escapeHtml(sig.name)}</strong><br>
+                    ${sig.credentials ? sig.credentials.split('\n').map(c => escapeHtml(c.trim())).filter(Boolean).join('<br>') + '<br>' : ''}
+                    ${sig.phone ? `Cell: ${escapeHtml(sig.phone)}` : ''}
+                </div>
+            `).join('');
+        } else {
+            sigBlock.style.display = 'none';
+        }
+
+        // Apply disclaimers
+        const discLines = (s.disclaimer_lines || '')
+            .split('\n')
+            .map(l => l.trim())
+            .filter(Boolean);
+        const discBlock = document.getElementById('disclaimer-block');
+        if (discLines.length > 0) {
+            discBlock.style.display = '';
+            discBlock.innerHTML = discLines.map(l => `<div>${escapeHtml(l)}</div>`).join('');
+        } else {
+            discBlock.style.display = 'none';
+        }
+
+        // Apply footer note toggles
+        const showPin = s.show_pin !== false;
+        const showTime = s.show_timestamp !== false;
+        const showNote = s.show_disclaimer_note !== false;
+
+        const leftParts = [];
+        if (showPin) leftParts.push(`PIN: <strong class="pin" style="font-family: var(--font-mono);">${escapeHtml(visit.pin)}</strong>`);
+        if (showTime) leftParts.push(`Printed ${formatDate(Date.now())}`);
+
+        const leftEl = document.getElementById('footer-left');
+        const rightEl = document.getElementById('footer-right');
+
+        if (leftParts.length) {
+            leftEl.innerHTML = leftParts.join(' &nbsp;|&nbsp; ');
+            leftEl.style.display = '';
+        } else {
+            leftEl.style.display = 'none';
+        }
+
+        if (showNote) {
+            rightEl.textContent = 'Results should be interpreted by a qualified physician.';
+            rightEl.style.display = '';
+        } else {
+            rightEl.style.display = 'none';
+        }
+
+        if (!leftParts.length && !showNote) {
+            document.getElementById('footer-note').style.display = 'none';
+        }
+
+        const historicalGaps = visit.tests.some(test => test.parameters.some(parameter => !parameter.value?.trim()));
+        document.getElementById('historical-result-notice').hidden = !historicalGaps;
+        await waitForPrintLogo();
+        printReport.hidden = false;
+        const checkAndPrint = () => printCurrentReport(endpoint, visit);
+        printReport.addEventListener('click', checkAndPrint);
+        if (!historicalGaps && !visit.historical_version) setTimeout(checkAndPrint, 300);
+    } catch (err) {
+        reportUnavailable(err);
+    }
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str ?? '';
+    return div.innerHTML;
+}
+
+loadReport();
+</script>
+</body>
+</html>
+

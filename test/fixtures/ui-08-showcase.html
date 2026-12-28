@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signature Iris component showcase</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar"></aside>
+    <div class="app-body">
+      <main class="app-main">
+        <h1>Component showcase</h1>
+        <section class="panel" aria-labelledby="controls-title">
+          <h2 id="controls-title">Controls and validation</h2>
+          <div class="field">
+            <label for="sample-amount">Example amount</label>
+            <input id="sample-amount" class="amount-input" type="number" min="0.01" value="-1" aria-invalid="true" aria-describedby="sample-error">
+            <p class="error-text" id="sample-error">Enter an amount greater than 0.</p>
+          </div>
+          <div class="action-row">
+            <button class="btn btn-primary" type="button" id="custom-open">Open custom dialog</button>
+            <button class="btn" type="button" id="native-open">Open native dialog</button>
+            <button class="btn btn-danger" type="button" id="archive-preview">Preview archive</button>
+          </div>
+        </section>
+        <section class="panel" aria-labelledby="table-title">
+          <h2 id="table-title">Table and feedback</h2>
+          <p class="table-feedback" role="status">Loading example records…</p>
+          <p class="table-feedback">No matching example records.</p>
+          <p class="table-feedback table-feedback-error">Example records could not load.</p>
+          <table class="data-table-wide" aria-label="Example records">
+            <thead><tr><th scope="col">PIN</th><th scope="col">Patient</th><th scope="col">Tests</th><th scope="col" class="num">Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><td class="mono table-pin">261215-0001</td><td>Synthetic example patient</td><td>Example biochemical panel</td><td class="num">Rs 120.00</td><td><span class="badge badge-pending">Pending</span></td></tr>
+              <tr><td class="mono table-pin">261215-0002</td><td>Synthetic example patient</td><td>Example microscopy panel</td><td class="num">Rs 84.50</td><td><span class="badge badge-completed">Completed</span></td></tr>
+            </tbody>
+          </table>
+          <nav class="table-pagination" aria-label="Example pages"><button class="btn" type="button" disabled>Previous</button><span>Page 1</span><button class="btn" type="button" disabled>Next</button></nav>
+        </section>
+        <div class="modal-overlay" id="sample-custom">
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sample-custom-title">
+            <h2 id="sample-custom-title">Custom dialog</h2>
+            <label for="sample-note">Example note</label>
+            <input id="sample-note" type="text">
+            <div class="modal-footer"><button class="btn" type="button" data-dialog-close id="custom-close">Close</button></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <dialog id="sample-native" class="modal" aria-labelledby="sample-native-title">
+    <h2 id="sample-native-title">Native dialog</h2>
+    <form method="dialog">
+      <label for="sample-reason">Example reason</label>
+      <input id="sample-reason" type="text" autofocus>
+      <div class="modal-footer"><button class="btn" type="submit">Close</button></div>
+    </form>
+  </dialog>
+  <script src="/js/api.js"></script>
+  <script src="/js/nav.js"></script>
+  <script>
+    const custom = document.getElementById('sample-custom');
+    const native = document.getElementById('sample-native');
+    document.getElementById('custom-open').onclick = () => custom.classList.add('open');
+    document.getElementById('custom-close').onclick = () => custom.classList.remove('open');
+    document.getElementById('native-open').onclick = () => native.showModal();
+    document.getElementById('archive-preview').onclick = () => custom.classList.add('open');
+  </script>
+</body>
+</html>

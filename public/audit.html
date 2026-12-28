@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabTech Pro Community — Audit History</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme','dark');</script>
+  <style>
+    #audit-filters, .audit-pagination { display:flex; flex-wrap:wrap; gap:16px; align-items:end; margin:24px 0; }
+    #audit-filters .field { min-width:160px; flex:1; }
+    .audit-pagination { align-items:center; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body"><main class="app-main">
+    <a href="/admin.html">← Back to Admin Portal</a>
+    <div class="page-head"><div><h1>Audit History</h1><p class="subtitle">Successful clinical, financial and administrative operations</p></div></div>
+    <p>Times and date filters use the current laboratory timezone. Events before audit logging began cannot be reconstructed.
+      Local operators share this computer; their individual identity is not recorded.</p>
+    <form id="audit-filters">
+      <div class="field"><label for="audit-action">Action</label><select id="audit-action"><option value="">All actions</option></select></div>
+      <div class="field"><label for="audit-from">From</label><input type="date" id="audit-from"></div>
+      <div class="field"><label for="audit-to">Through</label><input type="date" id="audit-to"></div>
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+    </form>
+    <p id="audit-status" role="status" aria-live="polite"></p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Audit events"><table class="data-table-wide" aria-label="Audit events, newest first">
+      <thead><tr><th scope="col">Time</th><th scope="col">Actor</th><th scope="col">Action</th><th scope="col">Entity</th></tr></thead>
+      <tbody id="audit-rows"></tbody>
+    </table></div>
+    <div class="audit-pagination">
+      <button type="button" class="btn btn-ghost" id="audit-previous" disabled>Previous</button>
+      <span id="audit-page"></span>
+      <button type="button" class="btn btn-ghost" id="audit-next" disabled>Next</button>
+    </div>
+    <p>This history has no edit or delete controls. People with direct database or filesystem access can bypass its protections.</p>
+  </main></div>
+</div>
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'admin';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/admin-guard.js"></script>
+<script src="/js/audit.js"></script>
+</body>
+</html>

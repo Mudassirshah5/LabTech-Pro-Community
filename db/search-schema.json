@@ -1,0 +1,3 @@
+{
+    "schema": "CREATE INDEX idx_visits_created_id ON visits(COALESCE(strftime('%Y-%m-%dT%H:%M:%fZ', created_at), ''), id);\nCREATE INDEX idx_visits_status_created_id ON visits(status, COALESCE(strftime('%Y-%m-%dT%H:%M:%fZ', created_at), ''), id);\nCREATE INDEX idx_visits_patient_created_id ON visits(patient_id, COALESCE(strftime('%Y-%m-%dT%H:%M:%fZ', created_at), ''), id);\nCREATE INDEX idx_patients_created_id ON patients(COALESCE(strftime('%Y-%m-%dT%H:%M:%fZ', created_at), ''), id);\nCREATE INDEX idx_tests_retired_name_id ON tests(retired, name, id);\nCREATE INDEX idx_visits_recorded_day ON visits(COALESCE(business_date, date(created_at)));\n"
+}

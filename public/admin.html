@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabTech Pro Community — Admin</title>
+  <meta name="description" content="Admin Portal">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+  <style>
+    /* Login form specific styles */
+    .login-container {
+      max-width: 400px;
+      margin: 64px auto;
+      padding: var(--space-32);
+      background: var(--panel);
+      border-radius: var(--radius-panel);
+      border: 1px solid var(--border);
+      box-shadow: var(--elevation-raised);
+    }
+
+    .login-container h2 {
+      text-align: center;
+      margin-bottom: var(--space-24);
+      color: var(--ink);
+    }
+
+    /* Portal Cards */
+    .portal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+      gap: var(--space-20);
+      margin-top: var(--space-24);
+    }
+
+    .portal-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: var(--space-24);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color var(--dur-fast) var(--ease-out),
+        background-color var(--dur-fast) var(--ease-out),
+        transform var(--dur-fast) var(--ease-spring);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .portal-card:hover {
+      border-color: var(--ui-accent);
+      background: var(--panel-hover);
+      transform: translateY(-1px);
+    }
+
+    .portal-card-icon {
+      font-size: 32px;
+      margin-bottom: var(--space-16);
+      color: var(--ui-accent);
+    }
+
+    .portal-card h3 {
+      margin-bottom: var(--space-8);
+      color: var(--ink);
+    }
+
+    .portal-card p {
+      color: var(--ink-2);
+      font-size: var(--type-control);
+      line-height: var(--line-body);
+    }
+
+    #clinical-selected-visit > article,
+    #clinical-review-queue > article {
+      margin: var(--space-12) 0;
+      padding: var(--space-16);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--panel);
+      overflow-wrap: anywhere;
+    }
+
+    #clinical-review form,
+    #clinical-review fieldset,
+    #clinical-review details {
+      margin: var(--space-12) 0;
+      min-width: 0;
+    }
+
+    #clinical-review fieldset { padding: var(--space-12); }
+    #clinical-review ul { padding-inline-start: 1.5rem; }
+    #backup-filename, #backup-directory { overflow-wrap: anywhere; }
+    @media (max-width: 600px) {
+      .login-container { margin-block: var(--space-24); padding: var(--space-20); }
+    }
+    #clinical-review details summary { cursor: pointer; }
+  </style>
+  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar"></aside>
+    <div class="app-body">
+      <main class="app-main">
+
+        <!-- AUTH VIEW (Hidden if logged in) -->
+        <div id="admin-auth-view" style="display:none;">
+          <div class="login-container">
+            <h2>LabTech Pro Community Admin</h2>
+            <div
+              style="text-align: center; margin-top: -16px; margin-bottom: 24px; font-size: 0.75rem; color: var(--ink-3); line-height: 1.4;">
+              by Mustafa Shah<br>
+              <span style="font-size: 0.7rem;">Community Edition • GitHub support</span>
+            </div>
+            <form id="admin-login-form">
+              <div class="field">
+                <label for="auth-username">Username</label>
+                <input type="text" id="auth-username" required autocomplete="username" placeholder="Username">
+              </div>
+              <div class="field" style="margin-top: 16px;">
+                <label for="auth-password">Password</label>
+                <div class="password-wrap">
+                  <input type="password" id="auth-password" required autocomplete="current-password"
+                    placeholder="Password">
+                  <button type="button" class="btn-toggle-password" id="btn-toggle-password"
+                    aria-label="Toggle password visibility" title="Show or hide password">
+                    <svg class="eye-icon eye-show" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                    <svg class="eye-icon eye-hide" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                      style="display:none;">
+                      <path
+                        d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                      </path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div id="auth-error" class="error-text" style="display:none; margin-top: 16px;"></div>
+
+              <button type="submit" class="btn btn-primary" id="btn-login" style="width:100%; margin-top: 24px;">Sign
+                In</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- PORTAL VIEW (Hidden if not logged in) -->
+        <div id="admin-portal-view" style="display:none;">
+          <div class="page-head" style="margin-bottom: 0;">
+            <div>
+              <h1>Admin Portal</h1>
+              <div class="subtitle">Select an administrative area to manage.</div>
+            </div>
+            <button class="btn btn-ghost" id="btn-logout" style="color:var(--crimson);">Sign Out</button>
+          </div>
+
+          <div class="portal-grid">
+            <a href="/manage-tests.html" class="portal-card">
+              <div class="portal-card-icon">
+                <svg width="40" height="40" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M6 2.5V7.5L4 10V14.5C4 15.05 4.45 15.5 5 15.5H13C13.55 15.5 14 15.05 14 14.5V10L12 7.5V2.5"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M4.5 7.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                  <circle cx="9" cy="11.5" r="1.5" stroke="currentColor" stroke-width="1.3" />
+                </svg>
+              </div>
+              <h3>Manage Tests</h3>
+              <p>Add, edit, or remove test panels, configure normal ranges, and update pricing.</p>
+            </a>
+
+            <a href="/reports.html" class="portal-card">
+              <div class="portal-card-icon">
+                <svg width="40" height="40" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 13.5L6.5 9.5L9.5 11.5L13 7L15 9" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round" />
+                  <rect x="2" y="2" width="14" height="14" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </div>
+              <h3>Financial Reports</h3>
+              <p>View daily and monthly revenue aggregates, visit volume, and generated earnings.</p>
+            </a>
+
+            <a href="/report-settings.html" class="portal-card">
+              <div class="portal-card-icon">
+                <svg width="40" height="40" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M10.5 1.5H4C3.17157 1.5 2.5 2.17157 2.5 3V15C2.5 15.8284 3.17157 16.5 4 16.5H14C14.8284 16.5 15.5 15.8284 15.5 15V6.5L10.5 1.5Z"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <path d="M10.5 1.5V6.5H15.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                  <path d="M5.5 10.5H12.5M5.5 13.5H10" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                </svg>
+              </div>
+              <h3>Report Settings</h3>
+              <p>Customize printed report branding, logo, signatures, disclaimers, and layout.</p>
+            </a>
+
+            <a href="/manage-options.html" class="portal-card">
+              <div class="portal-card-icon">
+                <svg width="40" height="40" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3 4.5H15M3 9H15M3 13.5H15" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" />
+                  <circle cx="5" cy="4.5" r="1.5" fill="currentColor" />
+                  <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+                  <circle cx="13" cy="13.5" r="1.5" fill="currentColor" />
+                </svg>
+              </div>
+              <h3>Entry Options</h3>
+              <p>Manage specimen types and doctor referral sources for test entry dropdowns.</p>
+            </a>
+
+            <a href="/manage-users.html" class="portal-card">
+              <div class="portal-card-icon">
+                <svg width="40" height="40" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12.5 13.5C12.5 11.2909 10.933 9.5 9 9.5C7.067 9.5 5.5 11.2909 5.5 13.5"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="9" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </div>
+              <h3>User Management</h3>
+              <p>Change admin passwords and manage portal access for staff.</p>
+            </a>
+          </div>
+          <p class="toolbar">
+            <a href="/audit.html" class="btn btn-ghost">View audit history</a>
+          </p>
+          <section id="clinical-review" aria-labelledby="clinical-review-title" hidden>
+            <h2 id="clinical-review-title">Clinical verification</h2>
+            <button type="button" id="clinical-review-refresh" class="btn btn-ghost">Refresh review queue</button>
+            <p id="clinical-review-status" role="status"></p>
+            <div id="clinical-selected-visit"></div>
+            <div id="clinical-review-queue"></div>
+            <nav id="clinical-review-pages" class="toolbar table-pagination" aria-label="Clinical review queue pages" hidden></nav>
+          </section>
+          <section aria-labelledby="timezone-title">
+            <h2 id="timezone-title">Laboratory calendar</h2>
+            <form id="lab-timezone-form">
+              <div class="field">
+                <label for="lab-timezone">IANA timezone</label>
+                <input id="lab-timezone" required maxlength="80" placeholder="Asia/Karachi" aria-describedby="lab-timezone-help">
+                <p id="lab-timezone-help">Applies to new orders, daily PINs and date filter defaults. Existing visits keep their recorded timezone and reporting date.</p>
+              </div>
+              <button class="btn btn-primary" type="submit">Save timezone</button>
+              <p id="lab-timezone-status" role="status"></p>
+            </form>
+          </section>
+          <section aria-labelledby="backup-title">
+            <h2 id="backup-title">Database backups</h2>
+            <button type="button" id="backup-refresh" class="btn btn-ghost">Refresh status</button>
+            <p id="backup-status" role="status"></p>
+            <p id="backup-details"></p>
+            <p id="backup-filename" class="mono"></p>
+            <p id="backup-directory" class="mono"></p>
+            <p>For a verified external copy or offline recovery, close LabTech Pro Community and follow RESTORE.txt in the installation folder.</p>
+          </section>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+  <script>window.ACTIVE_PAGE = 'admin';</script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/admin-guard.js"></script>
+  <script src="/js/record-pages.js"></script>
+  <script src="/js/clinical-review.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+
+</html>

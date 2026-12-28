@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — User Management</title>
+<meta name="description" content="Manage portal access and passwords">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+<style>
+  .user-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    margin-bottom: 24px;
+    max-width: 600px;
+  }
+  .user-card h2 {
+    margin-top: 0;
+    margin-bottom: 20px;
+    font-size: 1.1rem;
+    color: var(--ink);
+  }
+  .user-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .user-list-item:last-child {
+    border-bottom: none;
+  }
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .user-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .user-date {
+    font-size: 0.8rem;
+    color: var(--ink-3);
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <a href="/admin.html" style="color:var(--ink-3); text-decoration:none; font-size:0.85rem; display:inline-block; margin-bottom:8px;">&larr; Back to Admin Portal</a>
+          <h1>User Management</h1>
+          <div class="subtitle">Change your password or manage other admin accounts</div>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="user-card">
+        <h2>Change My Password</h2>
+        <form id="change-password-form">
+          <div class="field">
+            <label for="cp-current">Current Password</label>
+            <input type="password" id="cp-current" required placeholder="Current Password">
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label for="cp-new">New Password</label>
+            <input type="password" id="cp-new" required placeholder="New Password (min 6 characters)" minlength="6">
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label for="cp-confirm">Confirm New Password</label>
+            <input type="password" id="cp-confirm" required placeholder="Confirm New Password" minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 20px;" id="btn-change-password">Update Password</button>
+        </form>
+      </div>
+
+      <!-- Add New Admin -->
+      <div class="user-card">
+        <h2>Add New Admin User</h2>
+        <form id="add-user-form">
+          <div class="field">
+            <label for="au-username">Username</label>
+            <input type="text" id="au-username" required placeholder="Username">
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label for="au-password">Password</label>
+            <input type="password" id="au-password" required placeholder="Password (min 6 characters)" minlength="6">
+          </div>
+          <div class="field" style="margin-top: 12px;">
+            <label for="au-confirm">Confirm Password</label>
+            <input type="password" id="au-confirm" required placeholder="Confirm Password" minlength="6">
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 20px;" id="btn-add-user">Create User</button>
+        </form>
+      </div>
+
+      <!-- Existing Admins List -->
+      <div class="user-card" style="margin-bottom: 60px;">
+        <h2>Existing Admin Users</h2>
+        <div id="users-list">
+          <div class="empty-state">Loading users…</div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- Delete User Confirm Modal -->
+<div class="modal-overlay" id="modal-delete">
+  <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-user-title" aria-describedby="delete-user-question" style="max-width: 400px; text-align: center;">
+    <h2 id="delete-user-title" style="color:var(--crimson);">Delete Admin User</h2>
+    <p id="delete-user-question">Are you sure you want to delete <strong id="delete-username-display"></strong>?</p>
+    <p style="font-size:0.85rem; color:var(--ink-3);">This action cannot be undone.</p>
+    <div class="modal-actions" style="justify-content: center; margin-top:24px;">
+      <button class="btn btn-ghost" id="btn-cancel-delete" type="button" data-dialog-close data-dialog-focus>Cancel</button>
+      <button class="btn btn-danger" id="btn-confirm-delete" type="button">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'admin';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/admin-guard.js"></script>
+<script src="/js/manage-users.js"></script>
+</body>
+</html>

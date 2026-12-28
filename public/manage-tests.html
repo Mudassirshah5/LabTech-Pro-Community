@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — Manage Tests</title>
+<meta name="description" content="Add, edit, or remove test panels and parameters">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <a href="/admin.html" style="color:var(--ink-3); text-decoration:none; font-size:0.85rem; display:inline-block; margin-bottom:8px;">&larr; Back to Admin Portal</a>
+          <h1>Manage Tests</h1>
+          <div class="subtitle">Add, edit, or remove test panels and their parameters</div>
+        </div>
+        <button class="btn btn-primary" id="btn-add-test">+ Add Test</button>
+      </div>
+
+      <!-- Search bar -->
+      <div class="toolbar">
+        <input type="search" id="search-input" maxlength="100" placeholder="Search tests…" aria-label="Search tests" style="max-width:300px;">
+        <span id="count-label" style="color:var(--ink-3);font-size:0.85rem;"></span>
+      </div>
+
+      <!-- Test list -->
+      <div id="test-list">
+        <div class="empty-state">Loading…</div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ADD / EDIT MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-title" id="modal-title">Add Test</div>
+
+    <div class="field-row">
+      <div class="field" style="flex: 2;">
+        <label for="f-name">Test Name *</label>
+        <input type="text" id="f-name" placeholder="Test name">
+      </div>
+      <div class="field" style="flex: 1;">
+        <label for="f-price">Price (Rs) *</label>
+        <input type="number" id="f-price" placeholder="Enter price" min="0" step="0.01">
+      </div>
+      <div class="field" style="flex: 1.2;">
+        <label for="f-specimen">Default Specimen</label>
+        <select id="f-specimen">
+          <option value="">None (manual)</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px">
+      <label style="margin-bottom:2px">Parameters</label>
+      <div style="font-size: 0.75rem; color: var(--ink-3); margin-bottom: 8px;">Leave Unit and Normal Range blank for qualitative tests (e.g. Positive/Negative results)</div>
+      <div class="param-header">
+        <span>Parameter name</span>
+        <span>Unit</span>
+        <span>Normal range</span>
+        <span></span>
+      </div>
+      <div id="param-rows"></div>
+      <button class="btn btn-ghost btn-sm" id="btn-add-param" style="margin-top:4px">
+        + Add parameter
+      </button>
+    </div>
+
+    <div id="modal-error" class="error-text" style="display:none"></div>
+
+    <div class="modal-footer">
+      <button class="btn" id="btn-cancel">Cancel</button>
+      <button class="btn btn-primary" id="btn-save">Save test</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'admin';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/admin-guard.js"></script>
+<script src="/js/record-pages.js"></script>
+<script src="/js/manage-tests.js"></script>
+</body>
+</html>

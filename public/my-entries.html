@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — My Entries</title>
+<meta name="description" content="All patient visits recorded on this computer">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <h1>My Entries</h1>
+          <div class="subtitle">All visits recorded on this computer.</div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn" id="profile-history-btn" hidden>Patient history</button>
+          <a href="/new-entry.html" class="btn btn-primary" id="new-entry-btn">+ New Entry</a>
+        </div>
+      </div>
+
+      <div class="toolbar entries-toolbar">
+        <div class="filter-pills" role="tablist" aria-label="Payment filter">
+          <button type="button" class="filter-pill active" data-filter="all" role="tab" aria-selected="true" id="filter-pill-all">
+            All
+          </button>
+          <button type="button" class="filter-pill pill-due" data-filter="due" role="tab" aria-selected="false" id="filter-pill-due">
+            Balance Due
+          </button>
+          <button type="button" class="filter-pill" data-filter="paid" role="tab" aria-selected="false" id="filter-pill-paid">
+            Fully Paid
+          </button>
+        </div>
+        <div class="toolbar-search-group">
+          <input type="search" id="entry-search" maxlength="120" placeholder="Patient, PIN, or test…" aria-label="Search visits" style="max-width:280px;">
+          <select id="status-filter" aria-label="Visit status" style="max-width:150px;">
+            <option value="">All statuses</option>
+            <option value="pending">Pending</option>
+            <option value="completed">Completed</option>
+            <option value="voided">Voided</option>
+          </select>
+          <label>From <input type="date" id="entry-start"></label>
+          <label>Through <input type="date" id="entry-end"></label>
+        </div>
+      </div>
+      <nav id="entry-pages" class="toolbar table-pagination" aria-label="Visit pages" hidden></nav>
+
+      <div class="panel">
+        <table class="data-table-wide" aria-label="Visits">
+          <thead>
+            <tr>
+              <th scope="col">PIN</th><th scope="col">Patient</th><th scope="col">Tests</th><th scope="col">Date</th>
+              <th scope="col" class="num">Total</th><th scope="col" class="num">Paid</th><th scope="col">Status</th><th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="entries-body">
+            <tr><td colspan="8" class="empty-state">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Patient History Modal -->
+      <div class="modal-overlay" id="history-modal-overlay">
+        <div class="modal modal-history" role="dialog" aria-modal="true" aria-labelledby="history-modal-title">
+          <div class="modal-title">
+            <span id="history-modal-title">Patient History</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-history-btn" aria-label="Close patient history" data-dialog-close>✕</button>
+          </div>
+          <div class="modal-body">
+            <div id="history-patient-meta" class="hint-text" style="margin-bottom: 16px;"></div>
+            <div id="history-modal-content"></div>
+            <nav id="history-modal-pages" class="toolbar table-pagination" aria-label="Patient history pages" hidden></nav>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn" id="close-history-footer-btn">Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Settlement Modal -->
+      <div class="modal-overlay" id="settle-modal-overlay">
+        <div class="modal settle-modal" role="dialog" aria-modal="true" aria-labelledby="settle-modal-title">
+          <div class="modal-title">
+            <span id="settle-modal-title">Collect Balance Due</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="close-settle-btn" aria-label="Close">✕</button>
+          </div>
+          
+          <div class="settle-patient-banner" id="settle-patient-banner"></div>
+
+          <div class="settle-summary-card">
+            <div class="settle-stat">
+              <span class="settle-stat-label">Total Fee</span>
+              <span class="settle-stat-val mono" id="settle-total-display">Rs 0</span>
+            </div>
+            <div class="settle-stat">
+              <span class="settle-stat-label">Paid So Far</span>
+              <span class="settle-stat-val mono" id="settle-paid-display">Rs 0</span>
+            </div>
+            <div class="settle-stat highlight">
+              <span class="settle-stat-label">Balance Due</span>
+              <span class="settle-stat-val mono text-due" id="settle-due-display">Rs 0</span>
+            </div>
+          </div>
+
+          <form id="settle-form" onsubmit="return false;">
+            <div class="form-group" style="margin-top: 18px;">
+              <label for="settle-amount-input">Payment Received Now (Rs)</label>
+              <div class="settle-input-wrapper">
+                <input type="number" id="settle-amount-input" min="0.01" step="0.01" required class="amount-input" aria-describedby="settle-calc-feedback">
+                <button type="button" class="btn btn-sm" id="settle-pay-full-btn">Pay Full</button>
+              </div>
+              <div id="settle-calc-feedback" class="hint-text" style="margin-top: 8px;"></div>
+            </div>
+
+            <div class="modal-footer" style="margin-top: 24px;">
+              <button type="button" class="btn" id="cancel-settle-btn">Cancel</button>
+              <button type="button" class="btn btn-primary" id="save-settle-print-btn">
+                Record &amp; Print Invoice
+              </button>
+              <button type="submit" class="btn btn-primary" id="save-settle-btn">Record Payment</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div id="toast" role="status" aria-live="polite"></div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/money.js"></script>
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'my-entries';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/record-pages.js"></script>
+<script src="/js/my-entries.js"></script>
+</body>
+</html>

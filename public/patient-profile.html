@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabTech Pro Community — Patient Profile</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar"></aside>
+    <div class="app-body">
+      <main class="app-main patient-workspace">
+        <div class="page-head">
+          <h1>Patient Profile</h1>
+          <a href="/patients.html" class="btn">Patient directory</a>
+        </div>
+        <p id="profile-status" role="status">Loading patient profile…</p>
+        <button type="button" class="btn" id="profile-retry" hidden>Retry loading profile</button>
+        <section class="panel" id="patient-profile" aria-labelledby="profile-name" hidden>
+          <h2 id="profile-name" tabindex="-1"></h2>
+          <dl class="patient-demographics">
+            <div><dt>Patient ID</dt><dd class="mono" id="profile-identifier"></dd></div>
+            <div><dt>Age on record</dt><dd id="profile-age"></dd></div>
+            <div><dt>Gender</dt><dd id="profile-gender"></dd></div>
+            <div><dt>Contact</dt><dd id="profile-contact"></dd></div>
+            <div><dt>Registered</dt><dd id="profile-registered"></dd></div>
+          </dl>
+          <div class="action-row">
+            <a class="btn btn-primary" id="profile-new-entry">Start new visit</a>
+            <a class="btn" id="profile-history">View visit history</a>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/js/lab-time.js"></script>
+  <script src="/js/api.js"></script>
+  <script>window.ACTIVE_PAGE = 'patients';</script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/patient-profile.js"></script>
+</body>
+</html>

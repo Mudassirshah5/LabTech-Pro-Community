@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — Earnings Reports</title>
+<meta name="description" content="LabTech Pro Community — Revenue and volume reports">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+<style>
+  #payment-history-list { overflow-wrap: anywhere; }
+</style>
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <a href="/admin.html" style="color:var(--ink-3); text-decoration:none; font-size:0.85rem; display:inline-block; margin-bottom:8px;">&larr; Back to Admin Portal</a>
+          <h1>Earnings Reports</h1>
+          <div class="subtitle">Collections include recorded payments on voided visits. Active billing and balances exclude voided visits.</div>
+        </div>
+        <button onclick="window.print()" class="btn btn-ghost btn-print no-print"><svg width="15" height="15" viewBox="0 0 18 18" fill="none" style="margin-right:6px; vertical-align:-2px;"><path d="M4.5 6.5V2.5H13.5V6.5M4.5 13.5H3C2.17 13.5 1.5 12.83 1.5 12V8.5C1.5 7.67 2.17 7 3 7H15C15.83 7 16.5 7.67 16.5 8.5V12C16.5 12.83 15.83 13.5 15 13.5H13.5M4.5 10.5H13.5V15.5H4.5V10.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Print View</button>
+      </div>
+
+      <div id="reports-content">
+        <!-- Quick Overview Preset Cards -->
+      <div class="preset-cards">
+        <div class="preset-card">
+          <h4>Today</h4>
+          <div class="p-val" id="pre-today-collected">—</div>
+          <div class="p-sub" id="pre-today-sub">Loading…</div>
+        </div>
+        <div class="preset-card">
+          <h4>This Week (Last 7 Days)</h4>
+          <div class="p-val" id="pre-week-collected">—</div>
+          <div class="p-sub" id="pre-week-sub">Loading…</div>
+        </div>
+        <div class="preset-card">
+          <h4>This Month</h4>
+          <div class="p-val" id="pre-month-collected">—</div>
+          <div class="p-sub" id="pre-month-sub">Loading…</div>
+        </div>
+      </div>
+
+      <!-- Toolbar Filters -->
+      <div class="panel" style="padding: 14px 18px; margin-bottom: 20px;">
+        <div class="report-filters" style="margin-bottom: 0;">
+          <div class="preset-group">
+            <p id="report-calendar" role="status"></p>
+            <button type="button" class="btn preset-btn" data-preset="today">Today</button>
+            <button type="button" class="btn preset-btn" data-preset="week">This Week</button>
+            <button type="button" class="btn preset-btn active" data-preset="month">This Month</button>
+            <button type="button" class="btn preset-btn" data-preset="year">This Year</button>
+          </div>
+          <div class="date-range-group">
+            <label for="date-start" style="font-size:0.85rem; color:var(--ink-2); margin:0;">From</label>
+            <input type="date" id="date-start">
+            <label for="date-end" style="font-size:0.85rem; color:var(--ink-2); margin:0;">To</label>
+            <input type="date" id="date-end">
+            <button type="button" id="apply-btn" class="btn btn-primary">Filter</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Metrics for selected range -->
+      <div class="stat-grid">
+        <div class="stat-tile">
+          <span class="label">Recorded Collections</span>
+          <span class="value" id="stat-collected">—</span>
+          <span class="hint-text">By payment date. Excludes opening balances and corrections.</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Outstanding</span>
+          <span class="value" id="stat-outstanding">—</span>
+          <span class="hint-text">Current balances for visits opened in this period</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Payment Corrections</span>
+          <span class="value" id="stat-corrections">—</span>
+          <span class="hint-text">Recorded balance changes. These do not issue refunds.</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Discount Corrections</span>
+          <span class="value" id="stat-discount-corrections">—</span>
+          <span class="hint-text">Discount increases or decreases by correction date</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Total Amount Billed</span>
+          <span class="value" id="stat-billed">—</span>
+          <span class="hint-text">Total invoice charges</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Discounts Given</span>
+          <span class="value" id="stat-discounts" style="color:var(--amber);">—</span>
+          <span class="hint-text">Waivers / deductions</span>
+        </div>
+        <div class="stat-tile">
+          <span class="label">Total Tests Done</span>
+          <span class="value" id="stat-tests">—</span>
+          <span class="hint-text" id="stat-visits-sub">Across visits</span>
+        </div>
+      </div>
+
+      <!-- Daily Breakdown Table -->
+      <div class="panel">
+        <h3 style="margin-bottom: 14px;">Daily Breakdown</h3>
+        <table class="data-table-wide" aria-label="Daily breakdown">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th class="num">Visits</th>
+              <th class="num">Tests Done</th>
+              <th class="num">Amount Billed</th>
+              <th class="num">Discounts</th>
+              <th class="num">Collections</th>
+            </tr>
+          </thead>
+          <tbody id="daily-body">
+            <tr><td colspan="6" class="empty-state">Loading breakdown…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Detailed Visits in Period -->
+      <div class="panel">
+        <h3 style="margin-bottom: 14px;">Visits in Selected Period</h3>
+        <table class="data-table-wide" aria-label="Visits in selected period">
+          <thead>
+            <tr>
+              <th>PIN</th>
+              <th>Date</th>
+              <th>Patient</th>
+              <th>Tests</th>
+              <th class="num">Billed</th>
+              <th class="num">Paid Balance</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="visits-body">
+            <tr><td colspan="7" class="empty-state">Loading visits…</td></tr>
+          </tbody>
+        </table>
+        <div class="report-filters table-pagination no-print">
+          <button type="button" class="btn btn-ghost" id="report-prev" disabled>Previous</button>
+          <span id="report-page" aria-live="polite"></span>
+          <button type="button" class="btn btn-ghost" id="report-next" disabled>Next</button>
+        </div>
+      </div>
+      
+      </div> <!-- /#reports-content -->
+
+    </main>
+  </div>
+</div>
+
+<dialog id="payment-dialog" class="modal modal-history no-print" aria-labelledby="payment-history-title">
+  <header class="modal-title">
+    <h2 id="payment-history-title">Visit payment history</h2>
+    <form method="dialog"><button type="submit" class="btn btn-ghost" autofocus>Close</button></form>
+  </header>
+  <div class="modal-body">
+  <p id="payment-history-status" role="status"></p>
+  <ol id="payment-history-list"></ol>
+  <form id="billing-correction" hidden>
+    <h3>Record a billing correction</h3>
+    <p>Enter the corrected totals. Leave an amount blank to keep it unchanged. A correction does not collect or refund money.</p>
+    <label class="field">New paid balance<input type="number" id="correct-paid" min="0" max="1000000" step="0.01"></label>
+    <label class="field">New discount<input type="number" id="correct-discount" min="0" max="1000000" step="0.01"></label>
+    <label class="field">Reason<textarea id="correction-reason" required maxlength="500" rows="2"></textarea></label>
+    <button type="submit" class="btn btn-primary" id="save-correction">Record correction</button>
+  </form>
+  </div>
+</dialog>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'admin';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/admin-guard.js"></script>
+<script src="/js/reports.js"></script>
+</body>
+</html>

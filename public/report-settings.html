@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — Report Settings</title>
+<meta name="description" content="Customize printed report headers, branding, signatures, and disclaimers">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+<style>
+  .settings-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: var(--workspace-section-gap);
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .settings-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .settings-actions { justify-content: flex-end; }
+  .settings-actions-bottom { margin-bottom: var(--space-40); }
+  .settings-section-head { justify-content: space-between; margin-bottom: var(--space-12); }
+
+  .preview-card {
+    background: #fff;
+    color: #1C2321;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 24px 28px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 24px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    user-select: none;
+  }
+
+  .preview-card .pv-letterhead {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    border-bottom: 2px solid var(--accent-preview, #5738C7);
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .preview-card .pv-logo {
+    height: 48px;
+    width: auto;
+    object-fit: contain;
+  }
+  .preview-card .pv-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #1C2321;
+  }
+  .preview-card .pv-meta {
+    font-size: 0.76rem;
+    color: #4A5250;
+  }
+  .preview-card .pv-contacts {
+    font-size: 0.76rem;
+    color: #4A5250;
+  }
+
+  .preview-card .pv-title {
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin: 4px 0 12px;
+    color: var(--accent-preview, #5738C7);
+  }
+
+  .preview-card .pv-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 16px;
+    font-size: 0.8rem;
+    margin-bottom: 12px;
+  }
+  .preview-card .pv-label { color: #4A5250; }
+  .preview-card .pv-val { font-weight: 600; }
+
+  .preview-card .pv-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 12px;
+    font-size: 0.78rem;
+  }
+  .preview-card .pv-table th, .preview-card .pv-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+  }
+  .preview-card .pv-table th {
+    border-bottom: 1.5px solid var(--accent-preview, #5738C7);
+    color: #4A5250;
+    font-size: 0.72rem;
+  }
+
+  .preview-card .pv-sigs {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+    margin-bottom: 10px;
+    text-align: center;
+    font-size: 0.72rem;
+    line-height: 1.3;
+  }
+
+  .preview-card .pv-disc {
+    font-size: 0.68rem;
+    color: #555;
+    border-top: 1px solid #ddd;
+    padding-top: 6px;
+    margin-bottom: 10px;
+    line-height: 1.35;
+  }
+
+  .preview-card .pv-footer {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.7rem;
+    color: #4A5250;
+  }
+
+  .contact-input-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .sig-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .sig-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    user-select: none;
+    padding: 6px 0;
+  }
+  .toggle-label input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    cursor: pointer;
+  }
+
+  .color-picker-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .color-picker-wrap input[type="color"] {
+    -webkit-appearance: none;
+    border: none;
+    width: 40px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    background: transparent;
+    padding: 0;
+  }
+  @media (max-width: 600px) {
+    .settings-actions { justify-content: flex-start; }
+    .preview-card { position: static; padding: var(--space-16); overflow-wrap: anywhere; }
+    .preview-card .pv-logo { max-width: 33%; }
+  }
+</style>
+<script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <a href="/admin.html" style="color:var(--ink-3); text-decoration:none; font-size:0.85rem; display:inline-block; margin-bottom:8px;">&larr; Back to Admin Portal</a>
+          <h1>Report Settings</h1>
+          <div class="subtitle">Customize report branding, letterhead, signatures, disclaimers, and toggles without editing code.</div>
+        </div>
+        <div class="action-row settings-actions">
+          <button class="btn btn-ghost" id="btn-reset">Reset to Defaults</button>
+          <button class="btn btn-primary" id="btn-save">Save Changes</button>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+
+        <!-- SETTINGS FORM -->
+        <div class="settings-form">
+
+          <!-- 1. Lab Branding -->
+          <div class="panel">
+            <h3 style="margin-top:0; margin-bottom:14px;">Lab Branding</h3>
+            
+            <div class="field-row" style="margin-bottom:14px;">
+              <div class="field" style="flex: 2;">
+                <label for="set-lab-name">Lab Name</label>
+                <input type="text" id="set-lab-name" placeholder="Lab name">
+              </div>
+              <div class="field" style="flex: 1.1;">
+                <label for="set-lab-name-font-size">Lab Name Font Size</label>
+                <select id="set-lab-name-font-size">
+                  <option value="small">Small (18px)</option>
+                  <option value="medium">Medium (21px)</option>
+                  <option value="standard" selected>Standard (Default, 24px)</option>
+                  <option value="large">Large (28px)</option>
+                  <option value="xlarge">Extra Large (32px)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field" style="margin-bottom:14px;">
+              <label for="set-address">Address Line</label>
+              <input type="text" id="set-address" placeholder="Address line">
+            </div>
+
+            <div class="field" style="margin-bottom:14px;">
+              <label>Contact Numbers</label>
+              <div id="contact-list"></div>
+              <button type="button" class="btn btn-ghost" id="btn-add-contact" style="padding:4px 10px; font-size:0.82rem; margin-top:4px;">+ Add Phone Number</button>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+              <label>Logo</label>
+              <div class="action-row" style="margin-top:6px;">
+                <img id="logo-preview-img" src="/img/lab-tech-pro-logo.png" alt="Current Logo" style="height:48px; width:auto; max-width:120px; object-fit:contain; border:1px solid var(--border); border-radius:var(--radius-sm); padding:4px; background:#fff;">
+                <div>
+                  <input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp" style="display:none;">
+                  <button type="button" class="btn btn-ghost" id="btn-choose-logo">Replace Logo</button>
+                  <div class="hint-text" style="font-size:0.75rem; margin-top:4px;">PNG, JPG, or WebP (max 5MB)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Report Details & Colors -->
+          <div class="panel">
+            <h3 style="margin-top:0; margin-bottom:14px;">Report Details &amp; Styling</h3>
+            
+            <div class="field-row">
+              <div class="field">
+                <label for="set-report-title">Report Title</label>
+                <input type="text" id="set-report-title" placeholder="Report title">
+              </div>
+
+              <div class="field">
+                <label for="set-accent-color">Accent Color</label>
+                <div class="color-picker-wrap">
+                  <input type="color" id="set-accent-color" value="#5738C7">
+                  <span id="accent-hex-label" class="mono" style="font-size:0.88rem;">#5738C7</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Field Visibility Toggles -->
+          <div class="panel">
+            <h3 style="margin-top:0; margin-bottom:10px;">Field Visibility Toggles</h3>
+            <p class="hint-text" style="margin-bottom:14px;">Control which secondary fields appear on the printed lab report.</p>
+
+            <label class="toggle-label">
+              <input type="checkbox" id="set-toggle-ref">
+              <span>Show <strong>Referred By</strong> line in patient header</span>
+            </label>
+
+            <label class="toggle-label">
+              <input type="checkbox" id="set-toggle-spec">
+              <span>Show <strong>Specimen</strong> line in patient header</span>
+            </label>
+
+            <label class="toggle-label">
+              <input type="checkbox" id="set-toggle-pin">
+              <span>Show <strong>PIN</strong> tracking code in footer</span>
+            </label>
+
+            <label class="toggle-label">
+              <input type="checkbox" id="set-toggle-time">
+              <span>Show <strong>Printed date &amp; timestamp</strong> in footer</span>
+            </label>
+
+            <label class="toggle-label">
+              <input type="checkbox" id="set-toggle-note">
+              <span>Show <strong>"Results should be interpreted by a qualified physician"</strong> note</span>
+            </label>
+          </div>
+
+          <!-- 4. Signatures -->
+          <div class="panel">
+            <div class="action-row settings-section-head">
+              <h3 style="margin:0;">Signatures Block</h3>
+              <button type="button" class="btn btn-ghost" id="btn-add-sig" style="padding:4px 10px; font-size:0.82rem;">+ Add Signature</button>
+            </div>
+            <p class="hint-text" style="margin-bottom:14px;">Support 1 to 3+ signature entries displayed side-by-side at the bottom of the report.</p>
+
+            <div id="signatures-list"></div>
+          </div>
+
+          <!-- 5. Disclaimers -->
+          <div class="panel">
+            <h3 style="margin-top:0; margin-bottom:10px;">Clinical Disclaimer Lines</h3>
+            <p class="hint-text" style="margin-bottom:12px;">Enter notice statements or test notes (one statement per line). Leave empty to omit the disclaimer box completely.</p>
+            <div class="field">
+              <textarea id="set-disclaimers" rows="4" style="resize:vertical; font-size:0.85rem; line-height:1.4;" placeholder="Disclaimer / notice statements (one statement per line)..."></textarea>
+            </div>
+          </div>
+
+          <!-- Bottom Action Buttons -->
+          <div class="action-row settings-actions settings-actions-bottom">
+            <button class="btn btn-ghost" id="btn-reset-bottom">Reset to Defaults</button>
+            <button class="btn btn-primary" id="btn-save-bottom">Save Changes</button>
+          </div>
+
+        </div>
+
+        <!-- RIGHT: LIVE PREVIEW PANE -->
+        <div>
+          <div style="font-weight:600; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+            <span>Live Print Preview</span>
+            <span class="badge badge-completed" style="font-size:0.75rem;">Dynamic</span>
+          </div>
+
+          <div class="preview-card" id="preview-card">
+            <!-- Header -->
+            <div class="pv-letterhead" id="pv-letterhead">
+              <img id="pv-logo" src="/img/lab-tech-pro-logo.png" class="pv-logo" alt="Logo">
+              <div>
+                <div class="pv-name" id="pv-name">LabTech Pro Community</div>
+                <div class="pv-meta" id="pv-meta"></div>
+                <div class="pv-contacts" id="pv-contacts"></div>
+              </div>
+            </div>
+
+            <!-- Title -->
+            <div class="pv-title" id="pv-title">Laboratory Report</div>
+
+            <!-- Patient Info -->
+            <div class="pv-meta-grid" id="pv-meta-grid">
+              <div><span class="pv-label">Patient: </span><span class="pv-val">Muhammad Usman</span></div>
+              <div><span class="pv-label">Age/Sex: </span><span class="pv-val">28 / Male</span></div>
+              <div id="pv-row-ref"><span class="pv-label">Referred By: </span><span class="pv-val">Dr. Tariq Mahmood</span></div>
+              <div id="pv-row-spec"><span class="pv-label">Specimen: </span><span class="pv-val">Blood</span></div>
+              <div><span class="pv-label">Test: </span><span class="pv-val">HIV 1 &amp; 2 Rapid Antibody</span></div>
+              <div><span class="pv-label">Date: </span><span class="pv-val">Sep 19, 2026, 05:45 PM</span></div>
+            </div>
+
+            <!-- Sample Table -->
+            <div style="font-weight:700; font-size:0.82rem; margin-bottom:4px; border-bottom:1px solid var(--accent-preview, #5738C7); padding-bottom:2px; color:var(--accent-preview, #5738C7);" id="pv-test-heading">
+              HIV 1 &amp; 2 Rapid Antibody
+            </div>
+            <table class="pv-table">
+              <thead><tr><th>Parameter</th><th style="text-align:right;">Result</th><th>Unit</th><th>Normal Range</th></tr></thead>
+              <tbody>
+                <tr><td>HIV 1 &amp; 2</td><td style="text-align:right; font-weight:600;">Non-Reactive</td><td>—</td><td>Negative</td></tr>
+              </tbody>
+            </table>
+
+            <!-- Signatures -->
+            <div class="pv-sigs" id="pv-sigs"></div>
+
+            <!-- Disclaimer -->
+            <div class="pv-disc" id="pv-disc"></div>
+
+            <!-- Footer note -->
+            <div class="pv-footer" id="pv-footer">
+              <span id="pv-footer-left"></span>
+              <span id="pv-footer-right"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'admin';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/admin-guard.js"></script>
+<script src="/js/report-settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — User Guide</title>
+<meta name="description" content="Comprehensive operational guide and reference manual for LabTech Pro Community">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+<script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+<style>
+  .guide-nav-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .guide-nav-pill {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    transition: all var(--dur-fast) var(--ease-out);
+  }
+  .guide-nav-pill:hover {
+    color: var(--ui-accent);
+    border-color: var(--ui-accent);
+    background: var(--ui-accent-tint);
+  }
+  .guide-section {
+    margin-bottom: var(--workspace-section-gap);
+  }
+  .guide-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(var(--space-16), 3vw, var(--space-24));
+    margin-bottom: 20px;
+    overflow-wrap: anywhere;
+  }
+  .guide-card h2 {
+    font-size: 1.25rem;
+    color: var(--ui-accent-hover);
+    margin-top: 0;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .guide-card h3 {
+    font-size: 1.02rem;
+    color: var(--ink);
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+  .guide-card p, .guide-card li {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+  .guide-card strong {
+    color: var(--ink);
+  }
+  .guide-step-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+    margin: 16px 0;
+  }
+  .guide-step-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+  }
+  .guide-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--ui-accent);
+    color: var(--ui-on-accent);
+    font-family: var(--font-data);
+    font-size: 0.75rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .guide-callout {
+    padding: 14px 18px;
+    border-radius: var(--radius-md);
+    margin: 14px 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    border-left: 4px solid var(--ui-accent);
+    background: var(--ui-accent-tint);
+    color: var(--ui-accent-hover);
+  }
+  .guide-callout.tip {
+    border-left-color: var(--pine);
+    background: var(--pine-tint);
+    color: var(--pine-dark);
+  }
+  .guide-callout.warning {
+    border-left-color: var(--amber);
+    background: var(--amber-tint);
+    color: var(--amber);
+  }
+  .guide-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: 0.88rem;
+  }
+  .guide-card .table-scroll { --table-min: 24rem; }
+  .guide-table th, .guide-table td {
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .guide-table th {
+    background: var(--surface);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .guide-search-box {
+    margin-bottom: 20px;
+  }
+  .guide-search-box input {
+    width: 100%;
+    max-width: 450px;
+    padding: 9px 14px;
+    font-size: 0.92rem;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <h1>User Guide &amp; Operational Manual</h1>
+          <div class="subtitle">Step-by-step procedures, clinical result entry, and administrator workflows</div>
+        </div>
+        <a href="/new-entry.html" class="btn btn-primary">+ New Entry</a>
+      </div>
+
+      <!-- Quick Section Jump Navigation -->
+      <nav class="guide-nav-strip" aria-label="User Guide Navigation">
+        <a href="#quickstart" class="guide-nav-pill">1. Quick Start</a>
+        <a href="#intake" class="guide-nav-pill">2. Patient Intake &amp; Billing</a>
+        <a href="#results" class="guide-nav-pill">3. Entering Results &amp; Flags</a>
+        <a href="#printing" class="guide-nav-pill">4. Printing Reports &amp; Invoices</a>
+        <a href="#records" class="guide-nav-pill">5. Tracking &amp; Voiding</a>
+        <a href="#admin" class="guide-nav-pill">6. Admin Portal &amp; Pricing</a>
+        <a href="#shortcuts" class="guide-nav-pill">7. Shortcuts &amp; Ergonomics</a>
+      </nav>
+
+      <!-- Search Within Guide -->
+      <div class="guide-search-box">
+        <input type="search" id="guide-filter" aria-label="Filter guide topics" placeholder="Filter guide topics (e.g. discount, normal range, flags, print)..." autocomplete="off">
+      </div>
+
+      <!-- 1. QUICK START -->
+      <section id="quickstart" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7.5"/><polygon points="7,5.5 12.5,9 7,12.5" fill="currentColor"/></svg>
+            1. Quick Start &amp; Core Daily Cycle
+          </h2>
+          <p>LabTech Pro Community is designed for fast, offline laboratory management. The core daily workflow operates in four simple steps:</p>
+
+          <div class="guide-step-grid">
+            <div class="guide-step-box">
+              <div class="guide-step-num">1</div>
+              <strong>Reception &amp; Intake</strong>
+              <p>Click <strong>+ New Entry</strong> (<kbd>Alt</kbd> + <kbd>N</kbd>). Select prescribed tests, fill patient details, apply discount if needed, and take payment.</p>
+            </div>
+            <div class="guide-step-box">
+              <div class="guide-step-num">2</div>
+              <strong>Sample Collection</strong>
+              <p>Print the patient receipt/token slip. The visit appears immediately in <strong>Pending Tests</strong> with its unique numerical PIN.</p>
+            </div>
+            <div class="guide-step-box">
+              <div class="guide-step-num">3</div>
+              <strong>Result Analysis</strong>
+              <p>Lab technician opens <strong>Pending Tests</strong>, enters specimen findings, and verifies automatic clinical <span style="color:var(--crimson); font-weight:600;">▲ HIGH</span> and <span style="color:var(--amber); font-weight:600;">▼ LOW</span> flags.</p>
+            </div>
+            <div class="guide-step-box">
+              <div class="guide-step-num">4</div>
+              <strong>Delivery &amp; Print</strong>
+              <p>Click <strong>Save &amp; Print</strong> to produce the formal diagnostic report with letterhead, doctor signatures, and normal ranges.</p>
+            </div>
+          </div>
+
+          <div class="guide-callout tip">
+            <strong>Offline Reliability:</strong> LabTech Pro Community operates 100% locally on this machine. All patient records, test menus, and financial entries are safely stored in the local SQLite database. Daily operation never requires an active internet connection.
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PATIENT INTAKE & BILLING -->
+      <section id="intake" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7.5"/><path d="M9 5.5V12.5M5.5 9H12.5"/></svg>
+            2. Registering Patient Visits &amp; Billing
+          </h2>
+          <p>The <strong>New Entry</strong> wizard guides staff through a 5-step registration process:</p>
+
+          <h3>Step 1: Test Selection</h3>
+          <ul>
+            <li><strong>Frequent Tests:</strong> Click any of the quick-pick badges (e.g. CBC, Lipid Profile, Blood Sugar) for 1-click addition.</li>
+            <li><strong>Search Tests:</strong> Start typing any test or panel name in the search box. Press Enter or click the suggestion to add it.</li>
+            <li><strong>Multiple Tests:</strong> Selected tests appear as blue chips with individual prices and a running total. Click the <code>&times;</code> on any chip to remove it.</li>
+          </ul>
+
+          <h3>Step 2: Patient Demographics</h3>
+          <ul>
+            <li><strong>Search Existing Patient:</strong> Search by patient name or phone number. If previously registered, their age, gender, and contact auto-populate.</li>
+            <li><strong>New Patient:</strong> Enter <strong>Full name</strong>, <strong>Age</strong>, and <strong>Gender</strong> (mandatory fields marked with a red <span style="color:var(--crimson); font-weight:bold;">*</span>). Contact number is optional.</li>
+            <li><strong>Referral &amp; Specimen:</strong> Select the referring doctor and primary specimen type from the dropdowns if applicable.</li>
+          </ul>
+
+          <h3>Step 3: Billing &amp; Payment</h3>
+          <ul>
+            <li><strong>Total Amount:</strong> Calculated automatically from the prices configured in the test catalog.</li>
+            <li><strong>Discount:</strong> Enter any agreed concession or discount amount.</li>
+            <li><strong>Paid Amount:</strong> Enter the cash amount received from the patient at reception. Any remaining balance is displayed clearly in amber.</li>
+          </ul>
+
+          <h3>Steps 4 &amp; 5: Results &amp; Finish</h3>
+          <p>Enter any results that are ready, then finish to save the visit. If a required result is missing, open the visit from <strong>Pending Tests</strong> to enter the remaining results. The invoice is available while the visit is pending. The laboratory report becomes available on completion.</p>
+        </div>
+      </section>
+
+      <!-- 3. RESULTS & CLINICAL FLAGS -->
+      <section id="results" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="9" r="7.5"/><path d="M9 5V9.5L12 11"/></svg>
+            3. Entering Test Results &amp; Clinical Flags
+          </h2>
+          <p>Lab technicians access visits from the <strong>Pending Tests</strong> queue or directly via the PIN link.</p>
+
+          <h3>Rapid Keyboard Traversal</h3>
+          <p>When entering parameter findings, press <kbd>Enter</kbd> to automatically validate the current row and focus the next input below. You can enter an entire 20-parameter CBC panel using only the numeric keypad without touching the mouse.</p>
+
+          <h3>Dual-Encoded Clinical Flagging</h3>
+          <p>LabTech Pro Community compares every entered numeric value against the biological normal reference range in real time:</p>
+
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Visual Badge</th>
+                <th>Indicator Rule</th>
+                <th>Clinical Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Within Range</strong></td>
+                <td><span class="flag-badge badge-normal">NORMAL</span></td>
+                <td>Result falls between normal low and high reference limits.</td>
+                <td>Standard healthy biological result.</td>
+              </tr>
+              <tr>
+                <td><strong>Depressed (Low)</strong></td>
+                <td><span class="flag-badge badge-low">▼ LOW</span></td>
+                <td>Result is strictly less than the configured minimum threshold.</td>
+                <td>Flagged for pathologist attention; highlighted amber.</td>
+              </tr>
+              <tr>
+                <td><strong>Elevated (High)</strong></td>
+                <td><span class="flag-badge badge-high">▲ HIGH</span></td>
+                <td>Result strictly exceeds the configured maximum threshold.</td>
+                <td>Flagged for alert; highlighted crimson. Critical (>20% out) marked bold.</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="guide-callout warning">
+            <strong>Safety Note:</strong> Out-of-range indicators use dual-encoding (both directional text symbols <code>▲ HIGH</code> / <code>▼ LOW</code> and color). This ensures findings remain unmistakable for colorblind clinicians and on black-and-white thermal or laser prints.
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PRINTING -->
+      <section id="printing" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4.5 6.5V2.5H13.5V6.5M4.5 13.5H3C2.17 13.5 1.5 12.83 1.5 12V8.5C1.5 7.67 2.17 7 3 7H15C15.83 7 16.5 7.67 16.5 8.5V12C16.5 12.83 15.83 13.5 15 13.5H13.5M4.5 10.5H13.5V15.5H4.5V10.5Z"/></svg>
+            4. Printing Reports &amp; Invoices
+          </h2>
+          <p>LabTech Pro Community includes dedicated print engines designed specifically for paper output:</p>
+          <ul>
+            <li><strong>Patient Report (<code>/print/report.html</code>):</strong> Renders on clean white paper with your laboratory's official letterhead, patient PIN barcode, reference ranges, unit measurements, pathologist signature line, and disclaimer notice.</li>
+            <li><strong>Patient Invoice (<code>/print/invoice.html</code>):</strong> Compact financial receipt showing billed tests, discounts, amount received, and remaining balance.</li>
+          </ul>
+
+          <div class="guide-callout tip">
+            <strong>Print Consistency:</strong> Print templates are strictly light-mode and print-styled. Regardless of whether the software is running in Dark Mode, print previews automatically render in clean, high-contrast black &amp; white.
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TRACKING & VOIDING -->
+      <section id="records" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="14" height="12" rx="1.5"/><path d="M5 7H13M5 10H10"/></svg>
+            5. Tracking Visits, Editing, &amp; Voiding
+          </h2>
+          <p>The <strong>My Entries</strong> screen provides an archive of all past visits:</p>
+          <ul>
+            <li><strong>Search Bar:</strong> Instantly look up any record by PIN, Patient Name, or Contact number.</li>
+            <li><strong>View Results:</strong> Saved results are read-only. You can enter missing values on a pending visit. Completed results remain locked until an audited amendment workflow is available.</li>
+            <li><strong>Voiding Policy:</strong> If a visit was entered by mistake or patient canceled, click <strong>Void</strong>. Voided visits are highlighted red, stamped with an immutable watermark, and are <em>strictly excluded</em> from all financial earnings reports.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 6. ADMIN PORTAL -->
+      <section id="admin" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 13.5C11.4853 13.5 13.5 11.4853 13.5 9C13.5 6.51472 11.4853 4.5 9 4.5C6.51472 4.5 4.5 6.51472 4.5 9C4.5 11.4853 6.51472 13.5 9 13.5Z"/><path d="M12.5 12.5L15 15"/></svg>
+            6. Administrator Portal &amp; Laboratory Configuration
+          </h2>
+          <p>The <strong>Admin Portal</strong> is protected behind a secure username and password to prevent unauthorized tampering with test fees or revenue figures:</p>
+
+          <div class="guide-step-grid">
+            <div class="guide-step-box">
+              <strong>Manage Tests &amp; Pricing</strong>
+              <p>Add new diagnostic tests, edit pricing (Rs.), define individual parameters, and specify normal ranges (e.g. <code>4.5 - 11.0</code>, <code>&lt; 200</code>, or <code>Negative</code>).</p>
+            </div>
+            <div class="guide-step-box">
+              <strong>Report Settings &amp; Branding</strong>
+              <p>Upload your lab's official logo, customize laboratory name, clinic address, contact phone numbers, and pathologist qualification degrees.</p>
+            </div>
+            <div class="guide-step-box">
+              <strong>Entry Options</strong>
+              <p>Maintain your list of frequent referring doctors and standard specimen types (e.g. Whole Blood, Serum, Urine, Swab).</p>
+            </div>
+            <div class="guide-step-box">
+              <strong>Financial Reports</strong>
+              <p>View daily, weekly, and monthly revenue aggregates, cash collected, and volume analytics. Export or print financial summaries for clinic auditing.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. SHORTCUTS -->
+      <section id="shortcuts" class="guide-section">
+        <div class="guide-card">
+          <h2>
+            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="4" width="16" height="10" rx="2"/><circle cx="5" cy="9" r="1"/><circle cx="9" cy="9" r="1"/><circle cx="13" cy="9" r="1"/></svg>
+            7. Keyboard Shortcuts &amp; Ergonomics
+          </h2>
+          <p>Boost daily intake speed with built-in accessibility shortcuts:</p>
+
+          <table class="guide-table">
+            <thead>
+              <tr>
+                <th>Key Shortcut</th>
+                <th>Context</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><kbd>Alt</kbd> + <kbd>N</kbd></td>
+                <td>Global (Any Page)</td>
+                <td>Instantly jump to <strong>+ New Entry</strong> patient intake wizard.</td>
+              </tr>
+              <tr>
+                <td><kbd>Enter</kbd></td>
+                <td>Results Entry Form</td>
+                <td>Save row finding and move focus directly to the next parameter below.</td>
+              </tr>
+              <tr>
+                <td><kbd>Escape</kbd></td>
+                <td>Search or Modals</td>
+                <td>Dismiss active search suggestions, close modal dialogs, or return focus.</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + <kbd>P</kbd></td>
+                <td>Reports / Invoices</td>
+                <td>Trigger standard high-resolution paper print preview.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'guide';</script>
+<script src="/js/nav.js"></script>
+<script>
+  // Quick in-page guide search filter
+  const filterInput = document.getElementById('guide-filter');
+  const sections = document.querySelectorAll('.guide-section');
+  filterInput.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    sections.forEach(sec => {
+      const text = sec.textContent.toLowerCase();
+      sec.style.display = (!q || text.includes(q)) ? 'block' : 'none';
+    });
+  });
+</script>
+</body>
+</html>

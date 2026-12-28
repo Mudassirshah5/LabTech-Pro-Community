@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LabTech Pro Community — Patient Directory</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="/favicon.ico">
+  <script>if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="app-sidebar" id="app-sidebar"></aside>
+    <div class="app-body">
+      <main class="app-main patient-workspace">
+        <div class="page-head">
+          <h1>Patient Directory</h1>
+          <a href="/new-entry.html" class="btn btn-primary">New entry</a>
+        </div>
+        <section class="panel" aria-labelledby="patient-results-heading">
+          <div class="field patient-directory-search">
+            <label for="directory-search">Search patients</label>
+            <input type="search" id="directory-search" maxlength="100" autocomplete="off"
+              aria-describedby="directory-search-hint">
+            <p class="hint-text" id="directory-search-hint">Search by name, phone, or patient ID such as LAB-123.</p>
+          </div>
+          <h2 id="patient-results-heading" tabindex="-1">Patient records</h2>
+          <p id="directory-status" role="status">Loading patients…</p>
+          <button type="button" class="btn" id="directory-retry" hidden>Retry loading patients</button>
+          <ul id="patient-list" class="patient-list"></ul>
+          <nav id="directory-pages" class="toolbar table-pagination" aria-label="Patient directory pages" hidden></nav>
+          <template id="patient-list-row">
+            <li><a class="patient-directory-row">
+              <strong data-name></strong>
+              <span class="mono" data-id></span>
+              <span data-demographics></span>
+            </a></li>
+          </template>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/js/lab-time.js"></script>
+  <script src="/js/api.js"></script>
+  <script>window.ACTIVE_PAGE = 'patients';</script>
+  <script src="/js/nav.js"></script>
+  <script src="/js/record-pages.js"></script>
+  <script src="/js/patients.js"></script>
+</body>
+</html>

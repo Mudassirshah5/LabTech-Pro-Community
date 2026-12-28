@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LabTech Pro Community — Enter Results</title>
+<meta name="description" content="Enter or edit test results for a visit">
+<link rel="stylesheet" href="/css/style.css">
+<link rel="icon" href="/favicon.ico">
+  <script>if(localStorage.getItem('theme')==='dark') document.documentElement.setAttribute('data-theme', 'dark');</script>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="app-sidebar" id="app-sidebar"></aside>
+  <div class="app-body">
+    <main class="app-main">
+
+      <div class="page-head">
+        <div>
+          <h1 id="page-heading">Enter results</h1>
+          <div class="subtitle" id="visit-subtitle" role="status">Loading visit…</div>
+        </div>
+      </div>
+
+      <p id="results-lock-notice" role="status" hidden>Recorded results are read-only here. Authorized staff can review corrections and amendments in the Admin Portal.</p>
+      <p id="results-progress" role="status" hidden></p>
+      <div id="results-form"></div>
+
+      <div class="error-text" id="save-error" role="alert"></div>
+      <div class="wizard-footer" style="margin-top: 8px;">
+        <a class="btn" id="cancel-btn" href="/pending-tests.html">Cancel</a>
+        <button class="btn btn-primary" id="save-btn" disabled>Save Results</button>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script>window.ACTIVE_PAGE = 'pending-tests';</script>
+<script src="/js/nav.js"></script>
+<script src="/js/enter-results.js"></script>
+</body>
+</html>

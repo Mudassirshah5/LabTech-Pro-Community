@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LabTech Pro Community — Invoice</title>
+<link rel="stylesheet" href="/css/print.css">
+<link rel="icon" href="/favicon.ico">
+</head>
+<body>
+<div class="no-print">
+    <button type="button" class="primary" id="print-invoice" disabled>Print</button>
+    <button onclick="window.close()">Close</button>
+</div>
+
+<div class="sheet" id="sheet">
+    <div class="letterhead">
+        <div class="letterhead-logo">
+            <img id="letterhead-logo-img" src="/img/lab-tech-pro-logo.png" alt="Lab Logo">
+            <div class="letterhead-text">
+                <div class="clinic-name" id="clinic-name"></div>
+                <div class="clinic-meta" id="clinic-meta"></div>
+                <div class="clinic-contacts" id="clinic-contacts"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="doc-title">Invoice</div>
+
+    <p id="historical-metadata-notice" role="status" hidden>Historical metadata was reconstructed from records available at upgrade. Original patient and test details may differ.</p>
+        <div class="meta-grid" id="meta-grid"></div>
+
+    <table class="invoice-table">
+        <colgroup><col><col></colgroup>
+        <thead><tr><th>Test</th><th class="num">Price</th></tr></thead>
+        <tbody id="items-body"></tbody>
+    </table>
+
+    <div class="totals" id="totals"></div>
+
+    <div class="footer-note">
+        <span>Printed <span id="print-date"></span></span>
+        <span>Thank you.</span>
+    </div>
+</div>
+
+<script src="/js/money.js"></script>
+<script src="/js/lab-time.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/print-ready.js"></script>
+<script>
+const REPORT_FONT_SIZES = {
+    small: '1.15rem',
+    medium: '1.35rem',
+    standard: '1.5rem',
+    large: '1.75rem',
+    xlarge: '2.0rem'
+};
+
+async function loadInvoice() {
+    const params = new URLSearchParams(window.location.search);
+    const visitId = params.get('visit');
+
+    if (!/^[1-9]\d*$/.test(visitId ?? '')) {
+        document.getElementById('sheet').innerHTML = '<p>No visit specified.</p>';
+        return;
+    }
+
+    try {
+        const [visit, settings] = await Promise.all([
+            api.get(`/api/visits/${visitId}`),
+            api.get('/api/report-settings').catch(() => null)
+        ]);
+
+        document.getElementById('print-date').textContent = formatDate(Date.now());
+        document.getElementById('historical-metadata-notice').hidden = !visit.historical_metadata_reconstructed;
+        if (visit.status === 'voided') {
+            document.querySelector('.doc-title').textContent = 'Historical invoice (voided visit)';
+        }
+
+        const s = settings || {
+            lab_name: 'Laboratory',
+            lab_name_font_size: 'standard',
+            address_line: '',
+            contact_numbers: [],
+            logo_url: '/img/lab-tech-pro-logo.png'
+        };
+
+        const clinicNameEl = document.getElementById('clinic-name');
+        if (clinicNameEl) {
+            clinicNameEl.textContent = s.lab_name || 'Laboratory';
+            clinicNameEl.style.fontSize = REPORT_FONT_SIZES[s.lab_name_font_size] || '1.5rem';
+        }
+
+        const clinicMetaEl = document.getElementById('clinic-meta');
+        if (clinicMetaEl) {
+            clinicMetaEl.textContent = s.address_line || '';
+        }
+
+        const clinicContactsEl = document.getElementById('clinic-contacts');
+        if (clinicContactsEl) {
+            clinicContactsEl.textContent = (s.contact_numbers || []).filter(Boolean).join(' | ');
+        }
+
+        const logoImgEl = document.getElementById('letterhead-logo-img');
+        if (logoImgEl && s.logo_url) {
+            logoImgEl.src = s.logo_url;
+        }
+
+        if (s.accent_color) {
+            document.querySelector('.doc-title').style.color = s.accent_color;
+            document.querySelector('.letterhead').style.borderBottomColor = s.accent_color;
+        }
+
+        document.getElementById('meta-grid').innerHTML = `
+            <div><span class="label">Patient: </span><span class="value">${escapeHtml(visit.patient.name)}</span></div>
+            <div><span class="label">PIN: </span><span class="value pin">${escapeHtml(visit.pin)}</span></div>
+            <div><span class="label">Age / Gender: </span><span class="value">${visit.patient.age != null ? escapeHtml(String(visit.patient.age)) : '—'} / ${escapeHtml(visit.patient.gender || '—')}</span></div>
+            <div><span class="label">Date: </span><span class="value">${formatDate(visit.created_at, visit.recorded_timezone)}</span></div>
+        `;
+
+        document.getElementById('items-body').innerHTML = visit.tests
+            .map((t) => `<tr><td>${escapeHtml(t.name)}</td><td class="num">${formatMoney(t.price_at_time)}</td></tr>`)
+            .join('');
+
+        let subtotal, balance;
+        try {
+            subtotal = subtotalMinor(visit.tests.map(test => test.price_at_time)) / 100;
+            balance = (minorUnits(visit.total_amount) - minorUnits(visit.paid_amount)) / 100;
+        } catch {
+            // Older invoices retain their recorded amounts, including legacy precision.
+            subtotal = visit.tests.reduce((sum, test) => sum + test.price_at_time, 0);
+            balance = visit.total_amount - visit.paid_amount;
+        }
+
+        document.getElementById('totals').innerHTML = `
+            <div class="row"><span>Subtotal</span><span>${formatMoney(subtotal)}</span></div>
+            <div class="row"><span>Discount</span><span>${formatMoney(visit.discount)}</span></div>
+            <div class="row grand"><span>Total</span><span>${formatMoney(visit.total_amount)}</span></div>
+            <div class="row"><span>Paid</span><span>${formatMoney(visit.paid_amount)}</span></div>
+            <div class="row"><span>${visit.status === 'voided' ? 'Recorded balance at void' : 'Balance'}</span><span>${formatMoney(balance)}</span></div>
+        `;
+
+        await waitForPrintLogo();
+        const printButton = document.getElementById('print-invoice');
+        printButton.addEventListener('click', () => window.print());
+        printButton.disabled = false;
+        setTimeout(() => window.print(), 300);
+    } catch (err) {
+        document.getElementById('sheet').innerHTML = `<p>Could not load invoice: ${escapeHtml(err.message)}</p>`;
+    }
+}
+
+function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str ?? '';
+    return div.innerHTML;
+}
+
+loadInvoice();
+</script>
+</body>
+</html>

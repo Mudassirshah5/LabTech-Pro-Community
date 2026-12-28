@@ -1,0 +1,210 @@
+/* Shared look for printable report/invoice pages. */
+
+:root {
+    color-scheme: light;
+    --ink: #1C2321;
+    --ink-soft: #4A5250;
+    --border: #B9B9B9;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "SF Mono", "Cascadia Code", Consolas, "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    background: #fff;
+    font-size: 13px;
+    height: 100%;
+}
+
+.sheet {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 32px 36px;
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100vh - 46px);
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
+
+.report-main {
+    flex: 1 0 auto;
+}
+
+.report-footer {
+    margin-top: auto;
+    flex-shrink: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.no-print {
+    background: #f4f1ea;
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.no-print button {
+    padding: 8px 16px;
+    border: 1px solid #999;
+    border-radius: 3px;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+}
+.no-print button.primary { background: #0F6E68; border-color: #0F6E68; color: #fff; }
+
+.letterhead {
+    text-align: center;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+}
+
+/* Logo + text side-by-side layout */
+.letterhead-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+}
+.letterhead-logo img {
+    height: auto;
+    width: auto;
+    max-height: 70px;
+    max-width: min(36%, 220px);
+    display: block;
+    object-fit: contain;
+    flex-shrink: 0;
+}
+.letterhead-text {
+    text-align: left;
+    min-width: 0;
+}
+
+.letterhead .clinic-name {
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin-bottom: 2px;
+}
+.letterhead .clinic-meta {
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    margin-bottom: 2px;
+}
+.letterhead .clinic-contacts {
+    color: var(--ink-soft);
+    font-size: 0.85rem;
+    letter-spacing: 0.01em;
+}
+
+.doc-title {
+    text-align: center;
+    text-transform: none;
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin: 6px 0 18px;
+    letter-spacing: 0.04em;
+}
+
+.meta-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 24px;
+    margin-bottom: 20px;
+    font-size: 0.92rem;
+}
+.meta-grid .label { color: var(--ink-soft); }
+.meta-grid .value { font-weight: 600; }
+.meta-grid .pin { font-family: var(--font-mono); }
+
+table { width: 100%; table-layout: fixed; border-collapse: collapse; margin-bottom: 8px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+th { border-bottom: 1.5px solid var(--ink); font-size: 0.78rem; text-transform: none; color: var(--ink-soft); }
+.num { text-align: right; font-family: var(--font-mono); }
+
+.result-table col:nth-child(1) { width: 33%; }
+.result-table col:nth-child(2) { width: 27%; }
+.result-table col:nth-child(3) { width: 13%; }
+.invoice-table col:last-child { width: 24%; }
+
+.test-block { margin-bottom: 14px; }
+.test-block h3 { margin: 14px 0 4px; font-size: 0.95rem; border-bottom: 1px solid var(--ink); padding-bottom: 3px; }
+
+.totals { margin-top: 14px; margin-left: auto; width: min(100%, 260px); }
+.totals .row { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 0.9rem; }
+.totals .row.grand { font-weight: 700; font-size: 1.05rem; border-top: 1.5px solid var(--ink); margin-top: 6px; padding-top: 6px; }
+
+.footer-note {
+    margin-top: 14px;
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.signature-block {
+    display: grid;
+    gap: 15px;
+    margin: 24px 0 14px;
+    text-align: center;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+.signature-line {
+    margin-top: 40px;
+    display: flex;
+    justify-content: flex-end;
+}
+.signature-line span {
+    border-top: 1px solid var(--ink);
+    padding-top: 4px;
+    width: 200px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+}
+
+@media print {
+    .no-print { display: none !important; }
+    html, body {
+        height: auto;
+        margin: 0;
+        padding: 0;
+    }
+    body { font-size: 12px; }
+    .sheet {
+        padding: 0;
+        max-width: none;
+        width: 100%;
+        min-height: 0;
+        display: block;
+    }
+    @page { margin: 14mm; size: A4; }
+
+    .report-footer {
+        margin-top: 0;
+        break-inside: auto;
+    }
+
+    thead { display: table-header-group; }
+    .test-block h3, thead { break-after: avoid; }
+    tr, .letterhead, .totals, .signature-block > div, .disclaimer-block > div, .footer-note {
+        break-inside: avoid;
+    }
+
+    .letterhead-logo img {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}

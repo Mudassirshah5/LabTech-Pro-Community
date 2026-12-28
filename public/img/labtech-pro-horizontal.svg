@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 610 152" role="img" aria-label="LabTech Pro">
+  <title>LabTech Pro</title>
+  <g transform="scale(.59375)">
+  <path fill="#5738C7" d="M145 28H105C63 28 29 62 29 104v46c0 23 10 44 27 58l29-29c-10-7-16-18-16-30v-45c0-20 16-36 36-36z"/>
+  <path fill="#5738C7" d="M145 28H105C63 28 29 62 29 104v46c0 23 10 44 27 58l29-29c-10-7-16-18-16-30v-45c0-20 16-36 36-36z" transform="rotate(180 128 128)"/>
+  <path fill="#211B36" d="M128 103l25 25-25 25-25-25z"/>
+  </g>
+  <g transform="translate(171 43)">
+  <g fill="none" stroke="#211B36" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(0)" d="M5 7v51h29"/>
+    <path transform="translate(39)" d="M7 27q5-7 14-7 15 0 15 14v24m0-21H20Q7 37 7 48q0 11 12 11 10 0 17-8"/>
+    <path transform="translate(81)" d="M7 5v53m0-29q6-9 15-9 16 0 16 19.5T22 59q-9 0-15-9"/>
+    <path transform="translate(125)" d="M4 7h38M23 7v51"/>
+    <path transform="translate(171)" d="M7 39h30q0-19-15-19Q6 20 6 39.5T23 59q8 0 14-5"/>
+    <path transform="translate(213)" d="M33 25q-5-5-12-5Q6 20 6 39.5T21 59q7 0 12-5"/>
+    <path transform="translate(251)" d="M7 5v53m0-29q6-9 16-9 14 0 14 15v23"/>
+    <g stroke="#5738C7">
+    <path transform="translate(307)" d="M7 58V7h17q15 0 15 14.5T24 36H7"/>
+    <path transform="translate(352)" d="M7 58V21m0 12q7-13 18-12"/>
+    <path transform="translate(381)" d="M22 20q16 0 16 19.5T22 59Q6 59 6 39.5T22 20Z"/>
+    </g>
+  </g>
+  </g>
+</svg>
